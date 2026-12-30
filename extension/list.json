@@ -1,0 +1,930 @@
+{
+ "format": 2,
+ "updated": "2026-12-31T01:27:39+05:00",
+ "items": {
+  "F_theory": {
+   "needed": false,
+   "title": "Theory folder",
+   "name": "[Subject name]_Theory",
+   "also": [
+    "Theory Folder_ [Subject name]",
+    "[Subject name]_ Theory Folder",
+    "[Subject name]_Theory_Slate_Folder"
+   ],
+   "week": "top",
+   "hidden": false
+  },
+  "T_teacher": {
+   "needed": true,
+   "title": "Teacher's name, office and email",
+   "name": "",
+   "also": [],
+   "week": "top",
+   "hidden": false
+  },
+  "T_counsel": {
+   "needed": true,
+   "title": "Counselling hours and class schedule",
+   "name": "",
+   "also": [],
+   "week": "top",
+   "hidden": false
+  },
+  "T_tai": {
+   "needed": true,
+   "title": "Teaching area in-charge (TAI) or cluster head",
+   "name": "",
+   "also": [],
+   "week": "top",
+   "hidden": false
+  },
+  "T_bc": {
+   "needed": true,
+   "title": "Batch coordinator",
+   "name": "",
+   "also": [],
+   "week": "top",
+   "hidden": false
+  },
+  "T_plan": {
+   "needed": false,
+   "title": "Assignment and quiz schedule",
+   "name": "",
+   "also": [],
+   "week": "top",
+   "hidden": false
+  },
+  "T_grading": {
+   "needed": false,
+   "title": "Grade evaluation criteria",
+   "name": "",
+   "also": [],
+   "week": "top",
+   "hidden": false
+  },
+  "T_a": {
+   "needed": true,
+   "title": "a. Objectives",
+   "name": "a. Course Objectives_ [Subject name]",
+   "also": [],
+   "week": "top",
+   "hidden": false
+  },
+  "T_b": {
+   "needed": true,
+   "title": "b. Learning outcomes",
+   "name": "b. Course Learning Outcomes and mapping to Grading attributes_ [Subject name]",
+   "also": [
+    "b. Course Learning Outcomes and mapping to GA_ [Subject name]",
+    "b. Course Learning Outcomes_ [Subject name]"
+   ],
+   "week": "top",
+   "hidden": false
+  },
+  "T_c": {
+   "needed": true,
+   "title": "c. Course contents",
+   "name": "c. Course Contents_ [Subject name]",
+   "also": [],
+   "week": "top",
+   "hidden": false
+  },
+  "T_d": {
+   "needed": true,
+   "title": "d. Course log",
+   "name": "d. Course Log_ [Subject name]",
+   "also": [
+    "d. Weekly plan of contents of lectures delivered_ [Subject name]",
+    "d. Weekly plan_ [Subject name]"
+   ],
+   "week": "top",
+   "hidden": false
+  },
+  "T_e": {
+   "needed": false,
+   "title": "e. Attendance record",
+   "name": "e. Attendance Record_ [Subject name]",
+   "also": [],
+   "week": "top",
+   "hidden": false
+  },
+  "T_f": {
+   "needed": true,
+   "title": "f. Reference material",
+   "name": "f. List of Reference Material_ [Subject name]",
+   "also": [
+    "f. List of Reference Material Reference Book link URLs_ [Subject name]",
+    "f. Reference Material_ [Subject name]",
+    "f. Reference Books_ [Subject name]"
+   ],
+   "week": "top",
+   "hidden": false
+  },
+  "T_g": {
+   "needed": true,
+   "title": "g. Marks distribution",
+   "name": "g. Marks distribution and Grading Model_ [Subject name]",
+   "also": [],
+   "week": "top",
+   "hidden": false
+  },
+  "T_h": {
+   "needed": true,
+   "title": "h. Technology involved",
+   "name": "h. Detail of technology involved_ [Subject name]",
+   "also": [
+    "h. Technology involved_ [Subject name]"
+   ],
+   "week": "top",
+   "hidden": false
+  },
+  "T_i": {
+   "needed": true,
+   "title": "i. Design skills and techniques",
+   "name": "i. Design skills and techniques practiced_ [Subject name]",
+   "also": [
+    "i. Design skills techniques practiced_ [Subject name]"
+   ],
+   "week": "top",
+   "hidden": false
+  },
+  "T_j": {
+   "needed": false,
+   "title": "j. Analysis of course effectiveness",
+   "name": "j. Complete analysis of effectiveness of course and level of skills ensured in_ [Subject name]",
+   "also": [
+    "j. Complete analysis of effectiveness of course and level of skills ensured_ [Subject name]",
+    "j. Complete analysis of effectiveness of course and level of silks ensured in_ [Subject name]",
+    "j. Complete analysis of effectiveness of course_ [Subject name]",
+    "j. Analysis of effectiveness of course_ [Subject name]"
+   ],
+   "week": "top",
+   "hidden": false
+  },
+  "T_obe": {
+   "needed": false,
+   "title": "OBE report",
+   "name": "OBE Report_ [Subject name]_ Sec [Section]_ [Batch]",
+   "also": [],
+   "week": "top",
+   "hidden": true
+  },
+  "LEC": {
+   "needed": true,
+   "title": "Lecture material for every week",
+   "name": "[Lecture date] Lecture Notes (Week-[Week]_[Subject name])",
+   "also": [
+    "[Lecture date] Lecture Slides (Week-[Week]_[Subject name])",
+    "[Lecture date] Handouts (Week-[Week]_[Subject name])"
+   ],
+   "week": "own week",
+   "hidden": false
+  },
+  "A1_q": {
+   "needed": true,
+   "title": "Assignment 1",
+   "name": "[Assigned date]: Assignment _01(Theory)_[Subject name]_ Due on: [Due date]",
+   "also": [],
+   "week": "week given",
+   "hidden": false
+  },
+  "A1_s": {
+   "needed": false,
+   "title": "Assignment 1: solution",
+   "name": "Solution of Assignment 01_ [Subject name]_ [Batch]",
+   "also": [],
+   "week": "week given",
+   "hidden": false
+  },
+  "A1_m": {
+   "needed": true,
+   "title": "Assignment 1: marks",
+   "name": "Result of Assignment_ 01_ [Subject name]_ [Batch]",
+   "also": [
+    "* Result",
+    "* Marks",
+    "* Marksheet"
+   ],
+   "week": "week given",
+   "hidden": true
+  },
+  "A1_g": {
+   "needed": true,
+   "title": "Assignment 1: 3 checked samples",
+   "name": "Graded sample of Assignment_ 01_ [Best / Average / Worst]_ [Subject name]_ [Batch]",
+   "also": [
+    "* [Best / Average / Worst]"
+   ],
+   "week": "week given",
+   "hidden": true
+  },
+  "A2_q": {
+   "needed": true,
+   "title": "Assignment 2",
+   "name": "[Assigned date]: Assignment _02(Theory)_[Subject name]_ Due on: [Due date]",
+   "also": [],
+   "week": "week given",
+   "hidden": false
+  },
+  "A2_s": {
+   "needed": false,
+   "title": "Assignment 2: solution",
+   "name": "Solution of Assignment 02_ [Subject name]_ [Batch]",
+   "also": [],
+   "week": "week given",
+   "hidden": false
+  },
+  "A2_m": {
+   "needed": true,
+   "title": "Assignment 2: marks",
+   "name": "Result of Assignment_ 02_ [Subject name]_ [Batch]",
+   "also": [
+    "* Result",
+    "* Marks",
+    "* Marksheet"
+   ],
+   "week": "week given",
+   "hidden": true
+  },
+  "A2_g": {
+   "needed": true,
+   "title": "Assignment 2: 3 checked samples",
+   "name": "Graded sample of Assignment_ 02_ [Best / Average / Worst]_ [Subject name]_ [Batch]",
+   "also": [
+    "* [Best / Average / Worst]"
+   ],
+   "week": "week given",
+   "hidden": true
+  },
+  "A3_q": {
+   "needed": true,
+   "title": "Assignment 3",
+   "name": "[Assigned date]: Assignment _03(Theory)_[Subject name]_ Due on: [Due date]",
+   "also": [],
+   "week": "week given",
+   "hidden": false
+  },
+  "A3_s": {
+   "needed": false,
+   "title": "Assignment 3: solution",
+   "name": "Solution of Assignment 03_ [Subject name]_ [Batch]",
+   "also": [],
+   "week": "week given",
+   "hidden": false
+  },
+  "A3_m": {
+   "needed": true,
+   "title": "Assignment 3: marks",
+   "name": "Result of Assignment_ 03_ [Subject name]_ [Batch]",
+   "also": [
+    "* Result",
+    "* Marks",
+    "* Marksheet"
+   ],
+   "week": "week given",
+   "hidden": true
+  },
+  "A3_g": {
+   "needed": true,
+   "title": "Assignment 3: 3 checked samples",
+   "name": "Graded sample of Assignment_ 03_ [Best / Average / Worst]_ [Subject name]_ [Batch]",
+   "also": [
+    "* [Best / Average / Worst]"
+   ],
+   "week": "week given",
+   "hidden": true
+  },
+  "A4_q": {
+   "needed": true,
+   "title": "Assignment 4",
+   "name": "[Assigned date]: Assignment _04(Theory)_[Subject name]_ Due on: [Due date]",
+   "also": [
+    "[Assigned date]: Project_[Subject name]_ Due on: [Due date]"
+   ],
+   "week": "week given",
+   "hidden": false
+  },
+  "A4_s": {
+   "needed": false,
+   "title": "Assignment 4: solution",
+   "name": "Solution of Assignment 04_ [Subject name]_ [Batch]",
+   "also": [],
+   "week": "week given",
+   "hidden": false
+  },
+  "A4_m": {
+   "needed": true,
+   "title": "Assignment 4: marks",
+   "name": "Result of Assignment_ 04_ [Subject name]_ [Batch]",
+   "also": [
+    "* Result",
+    "* Marks",
+    "* Marksheet"
+   ],
+   "week": "week given",
+   "hidden": true
+  },
+  "A4_g": {
+   "needed": true,
+   "title": "Assignment 4: 3 checked samples",
+   "name": "Graded sample of Assignment_ 04_ [Best / Average / Worst]_ [Subject name]_ [Batch]",
+   "also": [
+    "* [Best / Average / Worst]"
+   ],
+   "week": "week given",
+   "hidden": true
+  },
+  "Q1_q": {
+   "needed": true,
+   "title": "Quiz 1",
+   "name": "[Held date]: Quiz_ 01(Theory) Held at [Time] (Time=[Minutes] Minutes)",
+   "also": [
+    "[Held date]: Quiz_ 01(Theory) Held at [Time]",
+    "[Held date]: Quiz_ 01(Theory) Held in class"
+   ],
+   "week": "week held",
+   "hidden": false
+  },
+  "Q1_s": {
+   "needed": true,
+   "title": "Quiz 1: solution",
+   "name": "Solution of Quiz_ 01_ [Subject name]_ [Batch]",
+   "also": [],
+   "week": "week held",
+   "hidden": true
+  },
+  "Q1_m": {
+   "needed": true,
+   "title": "Quiz 1: marks",
+   "name": "Result of Quiz_ 01_ [Subject name]_ [Batch]",
+   "also": [
+    "* Result",
+    "* Marks",
+    "* Marksheet"
+   ],
+   "week": "week held",
+   "hidden": true
+  },
+  "Q1_g": {
+   "needed": true,
+   "title": "Quiz 1: 3 checked samples",
+   "name": "Graded sample of Quiz_ 01_ [Best / Average / Worst]_ [Subject name]_ [Batch]",
+   "also": [
+    "* [Best / Average / Worst]"
+   ],
+   "week": "week held",
+   "hidden": true
+  },
+  "Q2_q": {
+   "needed": true,
+   "title": "Quiz 2",
+   "name": "[Held date]: Quiz_ 02(Theory) Held at [Time] (Time=[Minutes] Minutes)",
+   "also": [
+    "[Held date]: Quiz_ 02(Theory) Held at [Time]",
+    "[Held date]: Quiz_ 02(Theory) Held in class"
+   ],
+   "week": "week held",
+   "hidden": false
+  },
+  "Q2_s": {
+   "needed": true,
+   "title": "Quiz 2: solution",
+   "name": "Solution of Quiz_ 02_ [Subject name]_ [Batch]",
+   "also": [],
+   "week": "week held",
+   "hidden": true
+  },
+  "Q2_m": {
+   "needed": true,
+   "title": "Quiz 2: marks",
+   "name": "Result of Quiz_ 02_ [Subject name]_ [Batch]",
+   "also": [
+    "* Result",
+    "* Marks",
+    "* Marksheet"
+   ],
+   "week": "week held",
+   "hidden": true
+  },
+  "Q2_g": {
+   "needed": true,
+   "title": "Quiz 2: 3 checked samples",
+   "name": "Graded sample of Quiz_ 02_ [Best / Average / Worst]_ [Subject name]_ [Batch]",
+   "also": [
+    "* [Best / Average / Worst]"
+   ],
+   "week": "week held",
+   "hidden": true
+  },
+  "Q3_q": {
+   "needed": true,
+   "title": "Quiz 3",
+   "name": "[Held date]: Quiz_ 03(Theory) Held at [Time] (Time=[Minutes] Minutes)",
+   "also": [
+    "[Held date]: Quiz_ 03(Theory) Held at [Time]",
+    "[Held date]: Quiz_ 03(Theory) Held in class"
+   ],
+   "week": "week held",
+   "hidden": false
+  },
+  "Q3_s": {
+   "needed": true,
+   "title": "Quiz 3: solution",
+   "name": "Solution of Quiz_ 03_ [Subject name]_ [Batch]",
+   "also": [],
+   "week": "week held",
+   "hidden": true
+  },
+  "Q3_m": {
+   "needed": true,
+   "title": "Quiz 3: marks",
+   "name": "Result of Quiz_ 03_ [Subject name]_ [Batch]",
+   "also": [
+    "* Result",
+    "* Marks",
+    "* Marksheet"
+   ],
+   "week": "week held",
+   "hidden": true
+  },
+  "Q3_g": {
+   "needed": true,
+   "title": "Quiz 3: 3 checked samples",
+   "name": "Graded sample of Quiz_ 03_ [Best / Average / Worst]_ [Subject name]_ [Batch]",
+   "also": [
+    "* [Best / Average / Worst]"
+   ],
+   "week": "week held",
+   "hidden": true
+  },
+  "Q4_q": {
+   "needed": true,
+   "title": "Quiz 4",
+   "name": "[Held date]: Quiz_ 04(Theory) Held at [Time] (Time=[Minutes] Minutes)",
+   "also": [
+    "[Held date]: Quiz_ 04(Theory) Held at [Time]",
+    "[Held date]: Quiz_ 04(Theory) Held in class"
+   ],
+   "week": "week held",
+   "hidden": false
+  },
+  "Q4_s": {
+   "needed": true,
+   "title": "Quiz 4: solution",
+   "name": "Solution of Quiz_ 04_ [Subject name]_ [Batch]",
+   "also": [],
+   "week": "week held",
+   "hidden": true
+  },
+  "Q4_m": {
+   "needed": true,
+   "title": "Quiz 4: marks",
+   "name": "Result of Quiz_ 04_ [Subject name]_ [Batch]",
+   "also": [
+    "* Result",
+    "* Marks",
+    "* Marksheet"
+   ],
+   "week": "week held",
+   "hidden": true
+  },
+  "Q4_g": {
+   "needed": true,
+   "title": "Quiz 4: 3 checked samples",
+   "name": "Graded sample of Quiz_ 04_ [Best / Average / Worst]_ [Subject name]_ [Batch]",
+   "also": [
+    "* [Best / Average / Worst]"
+   ],
+   "week": "week held",
+   "hidden": true
+  },
+  "F_assignment": {
+   "needed": false,
+   "title": "Folder for the solution and samples of an assignment",
+   "name": "Assignment_ [Number]_ [Subject name] (Solution and Graded Samples)",
+   "also": [
+    "* Assignment_ [Number]",
+    "Solution of Assignment [Number]_ [Subject name]_ [Batch]",
+    "Result of Assignment_ [Number]_ [Subject name]_ [Batch]",
+    "Graded samples of Assignment_ [Number]_ [Subject name]_ [Batch]"
+   ],
+   "week": "week given",
+   "hidden": true
+  },
+  "F_assignment_paper": {
+   "needed": false,
+   "title": "Paper attached to an assignment (file)",
+   "name": "Copy of Assignment_ [Number]_ [Subject name]_ [Batch]",
+   "also": [],
+   "week": "week given",
+   "hidden": false
+  },
+  "F_lab_paper": {
+   "needed": false,
+   "title": "Paper attached to a lab task (file)",
+   "name": "Copy of Lab Task_ [Number]_ [Subject name]_ [Batch]",
+   "also": [],
+   "week": "week given",
+   "hidden": false
+  },
+  "F_quiz_paper": {
+   "needed": false,
+   "title": "Question paper of a quiz (file)",
+   "name": "Copy of Quiz_ [Number]_ [Subject name]_ [Batch]",
+   "also": [
+    "* Question",
+    "* Quiz_ [Number]"
+   ],
+   "week": "week held",
+   "hidden": true
+  },
+  "F_quiz_both": {
+   "needed": false,
+   "title": "Question paper and solution of a quiz in one file",
+   "name": "Question paper and Solution of Quiz_ [Number]_ [Subject name]_ [Batch]",
+   "also": [
+    "* Question paper and Solution",
+    "* with Solution"
+   ],
+   "week": "week held",
+   "hidden": true
+  },
+  "F_quiz": {
+   "needed": false,
+   "title": "Folder of a quiz held in class",
+   "name": "[Held date]: Quiz_ [Number](Theory) Held at [Time] (Time=[Minutes] Minutes)",
+   "also": [
+    "[Held date]: Quiz_ [Number](Theory) Held in class",
+    "* Quiz_ [Number]",
+    "Solution of Quiz_ [Number]_ [Subject name]_ [Batch]",
+    "Result of Quiz_ [Number]_ [Subject name]_ [Batch]",
+    "Graded samples of Quiz_ [Number]_ [Subject name]_ [Batch]",
+    "Copy of Quiz_ [Number]_ [Subject name]_ [Batch]"
+   ],
+   "week": "week held",
+   "hidden": true
+  },
+  "F_mid": {
+   "needed": false,
+   "title": "Mid-term folder",
+   "name": "Mid-term exam_ [Subject name]_ [Batch]",
+   "also": [
+    "Copy of Mid-term paper_ [Subject name]_ [Batch]",
+    "Solution of Mid-term paper_ [Subject name]_ [Batch]",
+    "Graded samples of Mid-term exam_ [Subject name]_ [Batch]",
+    "* Mid-term exam",
+    "* Mid-term paper"
+   ],
+   "week": "9",
+   "hidden": true
+  },
+  "F_mid_both": {
+   "needed": false,
+   "title": "Mid-term question paper and solution in one file",
+   "name": "Question paper and Solution of Mid-term paper_ [Subject name]_ [Batch]",
+   "also": [
+    "* Question paper and Solution",
+    "* with Solution"
+   ],
+   "week": "9",
+   "hidden": true
+  },
+  "MID_p": {
+   "needed": true,
+   "title": "Mid-term question paper",
+   "name": "Copy of Mid-term paper_ [Subject name]_ [Batch]",
+   "also": [],
+   "week": "9",
+   "hidden": true
+  },
+  "MID_s": {
+   "needed": true,
+   "title": "Mid-term solution",
+   "name": "Solution of Mid-term paper_ [Subject name]_ [Batch]",
+   "also": [],
+   "week": "9",
+   "hidden": true
+  },
+  "MID_g": {
+   "needed": true,
+   "title": "Mid-term: 3 checked samples",
+   "name": "Graded sample of Mid-term paper_ [Best / Average / Worst]_ [Subject name]_ [Batch]",
+   "also": [
+    "* [Best / Average / Worst]"
+   ],
+   "week": "9",
+   "hidden": true
+  },
+  "F_final": {
+   "needed": false,
+   "title": "Final term folder",
+   "name": "Final-term exam_ [Subject name]_ [Batch]",
+   "also": [
+    "Copy of Final-term paper_ [Subject name]_ [Batch]",
+    "Solution of Final-term paper_ [Subject name]_ [Batch]",
+    "Graded samples of Final-term exam_ [Subject name]_ [Batch]",
+    "* Final-term exam",
+    "* Final-term paper"
+   ],
+   "week": "17",
+   "hidden": true
+  },
+  "F_final_both": {
+   "needed": false,
+   "title": "Final term question paper and solution in one file",
+   "name": "Question paper and Solution of Final-term paper_ [Subject name]_ [Batch]",
+   "also": [
+    "* Question paper and Solution",
+    "* with Solution"
+   ],
+   "week": "17",
+   "hidden": true
+  },
+  "FIN_p": {
+   "needed": false,
+   "title": "Final term question paper",
+   "name": "Copy of Final-term paper_ [Subject name]_ [Batch]",
+   "also": [],
+   "week": "17",
+   "hidden": true
+  },
+  "FIN_s": {
+   "needed": false,
+   "title": "Final term solution",
+   "name": "Solution of Final-term paper_ [Subject name]_ [Batch]",
+   "also": [],
+   "week": "17",
+   "hidden": true
+  },
+  "FIN_g": {
+   "needed": false,
+   "title": "Final term: 3 checked samples",
+   "name": "Graded sample of Final-term paper_ [Best / Average / Worst]_ [Subject name]_ [Batch]",
+   "also": [
+    "* [Best / Average / Worst]"
+   ],
+   "week": "17",
+   "hidden": true
+  },
+  "SAP": {
+   "needed": false,
+   "title": "SAP result",
+   "name": "Final SAP result_ [Subject name] _Sec [Section]_ [Batch]",
+   "also": [],
+   "week": "last",
+   "hidden": true
+  },
+  "XLS": {
+   "needed": false,
+   "title": "Detailed Excel result",
+   "name": "Detailed excel Result _[Subject name]_ Sec [Section]_ [Batch]",
+   "also": [],
+   "week": "last",
+   "hidden": true
+  },
+  "OUT": {
+   "needed": false,
+   "title": "Outcomes assessment",
+   "name": "Outcome assessment _[Subject name] _Sec [Section] _ [Batch]",
+   "also": [],
+   "week": "last",
+   "hidden": true
+  },
+  "T_nom": {
+   "needed": true,
+   "title": "Names follow the nomenclature",
+   "name": "",
+   "also": [],
+   "week": "",
+   "hidden": false
+  },
+  "F_lab": {
+   "needed": false,
+   "title": "Lab folder",
+   "name": "[Subject name]_Lab",
+   "also": [
+    "Lab Folder_ [Subject name]",
+    "[Subject name]_ Lab Folder"
+   ],
+   "week": "top",
+   "hidden": false
+  },
+  "L_teacher": {
+   "needed": true,
+   "title": "Lab teacher's name, office and email",
+   "name": "",
+   "also": [],
+   "week": "top",
+   "hidden": false
+  },
+  "L_counsel": {
+   "needed": true,
+   "title": "Lab counselling hours and schedule",
+   "name": "",
+   "also": [],
+   "week": "top",
+   "hidden": false
+  },
+  "L_tai": {
+   "needed": true,
+   "title": "Teaching area in-charge (TAI) or cluster head",
+   "name": "",
+   "also": [],
+   "week": "top",
+   "hidden": false
+  },
+  "L_bc": {
+   "needed": true,
+   "title": "Batch coordinator",
+   "name": "",
+   "also": [],
+   "week": "top",
+   "hidden": false
+  },
+  "L_a": {
+   "needed": true,
+   "title": "a. Lab objectives",
+   "name": "a. Lab Objectives_ [Subject name]",
+   "also": [],
+   "week": "top",
+   "hidden": false
+  },
+  "L_b": {
+   "needed": true,
+   "title": "b. Lab learning outcomes",
+   "name": "b. Lab Learning Outcomes and Mapping to Grading attributes_ [Subject name]",
+   "also": [
+    "b. Lab Learning Outcomes and Mapping to GA_ [Subject name]",
+    "b. Lab Learning Outcomes_ [Subject name]"
+   ],
+   "week": "top",
+   "hidden": false
+  },
+  "L_c": {
+   "needed": true,
+   "title": "c. Lab contents",
+   "name": "c. Lab Contents_ [Subject name]",
+   "also": [],
+   "week": "top",
+   "hidden": false
+  },
+  "L_d": {
+   "needed": true,
+   "title": "d. Lab log",
+   "name": "d. Lab Log_ [Subject name]",
+   "also": [
+    "d. Weekly plan of contents of lab lectures delivered_ [Subject name]",
+    "d. Lab weekly plan_ [Subject name]"
+   ],
+   "week": "top",
+   "hidden": false
+  },
+  "L_e": {
+   "needed": false,
+   "title": "e. Lab attendance record",
+   "name": "e. Lab Attendance Record_ [Subject name]",
+   "also": [],
+   "week": "top",
+   "hidden": false
+  },
+  "L_f": {
+   "needed": true,
+   "title": "f. Lab manual",
+   "name": "f. Lab manual_ [Subject name]",
+   "also": [
+    "f. Copy of laboratory handouts given to students_ [Subject name]"
+   ],
+   "week": "top",
+   "hidden": false
+  },
+  "L_g": {
+   "needed": true,
+   "title": "g. Lab reference material",
+   "name": "g. List of Reference Material_ [Subject name]_Lab",
+   "also": [
+    "g. List of Reference Material sources_ [Subject name]_Lab",
+    "g. List of Reference Material_ [Subject name]",
+    "g. Lab Reference Material_ [Subject name]",
+    "g. Lab Reference Books_ [Subject name]"
+   ],
+   "week": "top",
+   "hidden": false
+  },
+  "L_h": {
+   "needed": true,
+   "title": "h. Lab technology involved",
+   "name": "h. Detail of technology involved_ [Subject name]_Lab",
+   "also": [
+    "h. Detail of technology involved_ [Subject name]",
+    "h. Detail of Lab technology involved_ [Subject name]",
+    "h. Lab technology involved_ [Subject name]"
+   ],
+   "week": "top",
+   "hidden": false
+  },
+  "L_i": {
+   "needed": true,
+   "title": "i. Lab design skills and techniques",
+   "name": "i. Design skills and techniques practiced_ [Subject name]_Lab",
+   "also": [
+    "i. Design skills and techniques practiced_ [Subject name]",
+    "i. Lab Design skills and techniques practiced_ [Subject name]",
+    "i. Design skills techniques practiced_ [Subject name]_Lab"
+   ],
+   "week": "top",
+   "hidden": false
+  },
+  "L_j": {
+   "needed": false,
+   "title": "j. Analysis of lab effectiveness",
+   "name": "j. Complete analysis of effectiveness of lab and level of skills ensured in_ [Subject name]_Lab",
+   "also": [
+    "j. Complete analysis of effectiveness of lab and level of skills ensured_ [Subject name]",
+    "j. Complete analysis of effectiveness of lab and level of skills ensured in_ [Subject name]",
+    "j. Complete analysis of effectiveness of lab and level of silks ensured in_ [Subject name]",
+    "j. Complete analysis of effectiveness of lab_ [Subject name]",
+    "j. Analysis of effectiveness of lab_ [Subject name]"
+   ],
+   "week": "top",
+   "hidden": false
+  },
+  "L_obe": {
+   "needed": false,
+   "title": "Lab: OBE report",
+   "name": "OBE Report (Lab)_ [Subject name]_ Sec [Section]_ [Batch]",
+   "also": [],
+   "week": "top",
+   "hidden": true
+  },
+  "LT1_q": {
+   "needed": true,
+   "title": "Lab task before the mid-term",
+   "name": "[Assigned date]: Lab Task _[Number](Lab)_[Subject name]_ Due on: [Due date]",
+   "also": [
+    "[Assigned date]: Assignment _[Number](Lab)_[Subject name]_ Due on: [Due date]",
+    "[Assigned date]: Lab Task (Lab)_[Subject name]_ Due on: [Due date]",
+    "[Assigned date]: Lab Project_[Subject name]_ Due on: [Due date]"
+   ],
+   "week": "week given",
+   "hidden": false
+  },
+  "LT1_s": {
+   "needed": false,
+   "title": "Solution of the lab task before the mid-term",
+   "name": "Solution of Lab Task [Number]_ [Subject name]_ [Batch]",
+   "also": [
+    "Solution of Assignment [Number] (Lab)_ [Subject name]_ [Batch]"
+   ],
+   "week": "week given",
+   "hidden": true
+  },
+  "LT2_q": {
+   "needed": true,
+   "title": "Lab task after the mid-term",
+   "name": "[Assigned date]: Lab Task _[Number](Lab)_[Subject name]_ Due on: [Due date]",
+   "also": [
+    "[Assigned date]: Assignment _[Number](Lab)_[Subject name]_ Due on: [Due date]",
+    "[Assigned date]: Lab Task (Lab)_[Subject name]_ Due on: [Due date]",
+    "[Assigned date]: Lab Project_[Subject name]_ Due on: [Due date]"
+   ],
+   "week": "week given",
+   "hidden": false
+  },
+  "LT2_s": {
+   "needed": false,
+   "title": "Solution of the lab task after the mid-term",
+   "name": "Solution of Lab Task [Number]_ [Subject name]_ [Batch]",
+   "also": [
+    "Solution of Assignment [Number] (Lab)_ [Subject name]_ [Batch]"
+   ],
+   "week": "week given",
+   "hidden": true
+  },
+  "L_samples": {
+   "needed": false,
+   "title": "Lab: 3 checked samples",
+   "name": "Graded sample of Lab Task_ [Best / Average / Worst]_ [Subject name]_ [Batch]",
+   "also": [
+    "* [Best / Average / Worst]"
+   ],
+   "week": "week given",
+   "hidden": true
+  },
+  "L_result": {
+   "needed": false,
+   "title": "Complete lab result",
+   "name": "Complete result of the lab_ [Subject name]_ Sec [Section]_ [Batch]",
+   "also": [],
+   "week": "last",
+   "hidden": true
+  },
+  "L_nom": {
+   "needed": true,
+   "title": "Names follow the nomenclature",
+   "name": "",
+   "also": [],
+   "week": "",
+   "hidden": false
+  }
+ }
+}

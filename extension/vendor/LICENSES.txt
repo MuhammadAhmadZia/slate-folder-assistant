@@ -1,0 +1,5 @@
+Pyodide: Mozilla Public License 2.0, https://github.com/pyodide/pyodide
+Python standard library: PSF License, https://docs.python.org/3/license.html
+pypdf: BSD 3-Clause, https://github.com/py-pdf/pypdf
+openpyxl and et_xmlfile: MIT, https://foss.heptapod.net/openpyxl
+Change made here to pyodide.mjs: the default internet address for packages was replaced by the extension's own folder, so nothing is downloaded.
