@@ -4,6 +4,9 @@ import { refresh, badge } from './online.js';
 // A click on the toolbar icon opens the side panel.
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
 
+// Only the extension's own pages may read what is saved here (such as the MahwarGPT key), never code that runs in a Slate page.
+chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' }).catch(() => {});
+
 // Every half hour: is there a new notification, a change of the list or a new version?
 const plan = async () => { if (!await chrome.alarms.get('online')) await chrome.alarms.create('online', { delayInMinutes: 1, periodInMinutes: 30 }); await badge(); };
 chrome.runtime.onInstalled.addListener(plan);

@@ -31,7 +31,9 @@ async function get(url, slot, check) {
   try {
     const r = await fetch(url, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(8000) });
     if (!r.ok) throw new Error(String(r.status));
-    const now = check(await r.json());
+    const body = await r.text();
+    if (body.length > 1000000) throw new Error('too large');
+    const now = check(JSON.parse(body));
     return { now, online: true };
   } catch (e) {
     const saved = (await chrome.storage.local.get(slot))[slot];

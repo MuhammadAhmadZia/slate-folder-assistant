@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Slate Folder Assistant",
   "short_name": "Slate Assistant",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Checks your UOL Slate course folder, corrects names, and puts your files in the right place with the right name.",
   "homepage_url": "https://muhammadahmadzia.github.io/slate-folder-assistant/",
   "minimum_chrome_version": "120",
@@ -39,6 +39,6 @@
     "https://slate-monitoring-uol.vercel.app/*"
   ],
   "content_security_policy": {
-    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'none'"
+    "extension_pages": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://muhammadahmadzia.github.io; connect-src 'self' https://muhammadahmadzia.github.io https://gpt.myuol.ai https://slate-monitoring-uol.vercel.app; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; frame-ancestors 'none'"
   }
 }

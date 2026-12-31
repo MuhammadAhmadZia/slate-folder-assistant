@@ -21,7 +21,7 @@ const FROM = { online: 'online', test: 'test rules, online', saved: 'last copy r
 async function getRules() {
   let on; [loaded, on] = await Promise.all([loadRules(), refresh()]);
   ({ list, settings } = on);
-  const shares = settings.records === 'on' ? 'Check results are shared with the Slate Monitoring team: the state of each item, file names and file fingerprints. The files, students\u2019 names and marks and your key are not.' : '';
+  const shares = settings.records === 'on' ? 'Check results are shared with the Slate Monitoring team: the state of each item, file names, file fingerprints and a coded mark of your internet connection. The files, students\u2019 names and marks and your key are not.' : '';
   for (const id of ['shared', 'shared2']) { $(id).textContent = shares; $(id).hidden = !shares; }
   $('version').textContent = 'Slate Folder Assistant ' + chrome.runtime.getManifest().version;
   await letters();

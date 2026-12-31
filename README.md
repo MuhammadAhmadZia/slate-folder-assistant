@@ -81,7 +81,8 @@ The bell shows messages of the Slate Monitoring team and changes of the requirem
 - Slate changes only when you press a button.
 - Files go only to Slate. If you add a MahwarGPT key, their text is also read by the university's MahwarGPT.
 - Files recognised as checked copies or marks are not sent to MahwarGPT when you upload them.
-- Records for the monitoring team are switched off. If the team switches them on, the panel says so. They hold the state of each item, file names and file fingerprints, never the files, students' names or marks, or your key.
+- Records for the monitoring team are switched off. If the team switches them on, the panel says so. They hold the state of each item, file names, file fingerprints and a coded mark of the internet connection, never the files, students' names or marks, or your key.
+- To stop misuse, broken or far too many messages to the records address may be logged for up to 90 days with their internet address, rough place and browser. Normal use of the extension is not in that log.
 </details>
 
 <details>

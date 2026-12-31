@@ -39,6 +39,8 @@ async function inTabForm(job) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   const form = [...doc.querySelectorAll('form')].find((f) => /modedit\.php/.test(f.getAttribute('action') || '') && (f.querySelector('[name="name"]') || f.querySelector('[name="modulename"]')));
   if (!form) return bad('Slate did not open its edit form. You may not have the right to change this course.');
+  const goal = new URL(form.getAttribute('action'), location.origin + '/course/');
+  if (goal.origin !== location.origin || goal.pathname !== '/course/modedit.php') return bad('Slate\'s form points to another address, so nothing was saved.');
   const field = (n) => form.querySelector('[name="' + n + '"]');
   const sesskey = (field('sesskey') || {}).value;
   if (!sesskey) return bad('Slate did not give a session key.');
@@ -119,7 +121,7 @@ async function inTabForm(job) {
   const data = new FormData(form);
   for (const k of [...data.keys()]) if (/^(cancel|submitbutton2?|unlockcompletion)$/.test(k)) data.delete(k);
   data.append('submitbutton2', 'Save and return to course');
-  const s = await fetch(new URL(form.getAttribute('action'), location.origin + '/course/').href, { method: 'POST', body: data, credentials: 'same-origin' });
+  const s = await fetch(goal.href, { method: 'POST', body: data, credentials: 'same-origin' });
   if (s.headers.get('cf-mitigated') === 'challenge') return bad('', { check: true });
   const back = await s.text();
   if (/\/login\//.test(new URL(s.url).pathname)) return bad('', { login: true });
