@@ -3,7 +3,7 @@ import { SlateError } from './reader.js';
 import { Writer } from './writer.js';
 import { evaluate, classOf } from './engine.js';
 import { checkFiles, peek } from './checker.js';
-import { places, placeForRow, guess, placeFromFacts, target, officialName, safeFile, belongs } from './placer.js';
+import { places, placeForRow, guess, placeFromFacts, target, officialName, safeFile, belongs, samplesIn } from './placer.js';
 import { newName, dateIn, ROLES, fieldLabel } from './nomen.js';
 import { extension } from './names.js';
 import { state, harm, together } from './safe.js';
@@ -57,7 +57,7 @@ export async function take(files, from) {
       c.seen = await peek(file.name, c.data.slice()).catch(() => ({ text: '', error: 'x' }));
       c.want = want; c.byName = guess(S.rules, S.course, S.kinds, file.name, '');
       c.facts = readFacts(c.seen);
-      // MahwarGPT reads it too, but not students' papers, and not an exam that is still to come
+      // MehwarGPT reads it too, but not students' papers, and not an exam that is still to come
       const key = await getKey(), student = [c.byName.id, want].some((x) => /(best|average|worst|samples|marks|\dg|MIDg|FINg|L_result)$|^(XLS|OUT)$/.test(x)) || (c.seen.text.match(/\b7\d{7}\b/g) || []).length > 7, coming = ['final', 'mid', 'quiz'].includes(c.facts.exam) && c.facts.date > today();
       c.ai = !key ? 'nokey' : !c.seen.text ? 'notext' : student ? 'student' : coming ? 'coming' : 'yes';
       if (c.ai === 'yes') await useAi(c);
@@ -75,7 +75,7 @@ async function useAi(c) {
 // all that is known about the file now decides the place, the dates and the name
 function settle(c) {
   const f = c.facts, want = c.want; let inside = placeFromFacts(S.rules, S.course, S.kinds, f, c.byName.id || (want.match(/^[QA]\d/) || [''])[0]);
-  // a theory file may mention the lab (and the other way round): only a title or MahwarGPT decides that it is for the other part
+  // a theory file may mention the lab (and the other way round): only a title or MehwarGPT decides that it is for the other part
   const twin = (x) => ({ T_f: 'L_g', L_g: 'T_f', L_f: '' }[x] ?? (x[0] === 'T' ? 'L' : 'T') + x.slice(1));
   if (/^[TL]_[a-j]$/.test(want) && inside && inside === twin(want) && (!f.part || f.part === (want[0] === 'L' ? 'lab' : 'theory')) && /\blab\b/i.test(c.file.name + ' ' + c.seen.text.slice(0, 120)) === (want[0] === 'L')) inside = want;
   for (const k of ['date', 'time', 'minutes', 'given', 'due', 'marks']) if (f[k]) c.x[k] = f[k];
@@ -86,7 +86,7 @@ function settle(c) {
   // "3 checked samples" was pressed: best, average or worst comes from the name
   if (/^(A\d|Q\d|MID|FIN)g$/.test(want)) { const hit = ROLE.filter(([re]) => re.test(c.file.name)); id = want.slice(0, -1) + (hit.length === 1 ? hit[0][1] : 'samples'); }
   c.sure = !!want && inside === want;
-  c.from = want ? '' : id && id === inside ? (f.ai && f.by.type === 'MahwarGPT' ? 'MahwarGPT' : 'the words inside it') : id ? 'its name' : '';
+  c.from = want ? '' : id && id === inside ? (f.ai && f.by.type === 'MehwarGPT' ? 'MehwarGPT' : 'the words inside it') : id ? 'its name' : '';
   c.differs = !want && inside && find(inside) && c.byName.id && find(c.byName.id) && c.byName.id !== inside ? find(c.byName.id).label : '';
   if (want && inside && find(inside) && find(want) && inside !== want && (f.quote.type || f.quote.exam)) c.differs = '!' + find(inside).label;
   c.state = 'ready';
@@ -105,8 +105,10 @@ function setPlace(c, id) {
     c.old = c.t.folder && !/^(best|average|worst|samples)$/.test(p.role || '') && row && row.v !== 'No' ? c.t.files.filter((f) => (row.files || []).some((y) => y.name === f.name)).map((f) => f.name) : [];
     if (row && row.v === 'Invalid' && c.old.length === 1) c.replace = c.old[0];
   } else if (p.type === 'item') { c.section = itemWeek(p); c.hidden = true; } else if (p.type === 'assign') { c.section = weekOf(S.course, S.rules, c.x.given); c.hidden = false; } else { c.section = c.x.week || null; c.hidden = false; }
-  // an exam folder that students can see is hidden together with the new file, unless the teacher unticks it
-  c.hideToo = !!(p.type === 'file' && c.t.folder && !c.t.folder.hidden && ['mid', 'final'].includes(p.set));
+  // checked samples are other students' papers: a folder that students can see is hidden with them, unless the teacher unticks it.
+  // For papers and solutions the teacher decides: nothing is hidden or shown for them (Ahmad, 31 Dec 2026).
+  c.hideToo = !!(p.type === 'file' && c.t.folder && !c.t.folder.hidden && ['mid', 'final'].includes(p.set) && isSample(p));
+  if (p.type === 'file' && c.t.make && c.shown && maySee(p)) c.t.make.hidden = false;
   rename(c); judge(c);
 }
 // results go beside the other results, a lab solution beside its task, the OBE report at the top
@@ -146,6 +148,10 @@ async function judge(c) {
   c.problems = problems; c.checking = false; paint(); autoSave();
 }
 
+const isSample = (p) => /^(best|average|worst|samples)$/.test(p.role || '');
+const maySee = (p) => p.type === 'file' && ['mid', 'final', 'quiz', 'assignment'].includes(p.set) && ['paper', 'solution'].includes(p.role);   // the teacher may open its new folder
+// Papers and solutions in the visible folder that would disappear together with new samples.
+const hiddenWith = (c, p) => { if (!c.hideToo) return []; const it = S.parts[p.kind].result.items, k = p.key.slice(0, 3); return filesOf(c.t.folder).map((i) => i.name).filter((n) => [k + '_p', k + '_s'].some((x) => ((it[x] || {}).files || []).some((f) => f.name === n))); };
 // Why a file from "Upload now" still waits for the teacher. Empty: it can go to Slate by itself.
 function waits(c) {
   const p = find(c.place);
@@ -155,10 +161,11 @@ function waits(c) {
   const list = audit(c.facts, S.course, S.rules, p, c.x, c.seen);
   if (list.some((a) => a.state === 'bad')) return 'Something does not fit, so it was not uploaded.';
   if (p.type === 'assign') return 'Students will get this as an assignment. Look at the dates and marks, then press Save.';
-  if (c.ai !== 'done' || c.aiBad) return 'MahwarGPT did not check this file, so please look at it yourself, then press Save.';
-  if (!c.sure) return 'MahwarGPT could not confirm that this is “' + p.label + '”. If it is, press Save.';
+  if (c.ai !== 'done' || c.aiBad) return 'MehwarGPT did not check this file, so please look at it yourself, then press Save.';
+  if (!c.sure) return 'MehwarGPT could not confirm that this is “' + p.label + '”. If it is, press Save.';
   if (c.old && c.old.length) return 'A file for this is already there. Choose what to do with it, then press Save.';
   if (list.some((a) => a.state === 'ask')) return 'Please look at the lines marked “?”, then press Save.';
+  if (hiddenWith(c, p).length) return 'Students can see this folder, and it also holds the question paper or solution. Choose below, then press Save.';
   if (S.outOfDate && c.t && c.t.make) return ' ';
   return '';
 }
@@ -261,11 +268,11 @@ function card(c) {
   box.dataset.card = c.id;
   box.append(h('div', { className: 'head' }, h('strong', { textContent: c.file.name }), c.state === 'saving' ? '' : close));
   if (c.state === 'undoing') { box.append(h('p', { className: 'fix', textContent: 'Saving on Slate' })); return box; }
-  if (c.state === 'asking') { box.append(h('p', { className: 'fix', textContent: 'MahwarGPT is reading the file' })); return box; }
+  if (c.state === 'asking') { box.append(h('p', { className: 'fix', textContent: 'MehwarGPT is reading the file' })); return box; }
   if (c.state === 'reading') { box.append(h('p', { className: 'fix', textContent: 'Reading the file' })); return box; }
   if (c.state === 'bad') { box.append(h('p', { className: 'why bad', textContent: c.note })); return box; }
   if (c.state === 'saved' || c.state === 'undone') {
-    box.append(h('p', { className: 'why ' + (c.state !== 'saved' ? '' : c.forced ? 'warn' : 'good'), textContent: c.state === 'saved' ? (c.forced ? 'This file still needs correction. ' : '') + 'Saved on Slate as “' + c.savedAs + '” in ' + c.where + (c.t && c.t.folder && c.t.folder.hidden ? ', hidden from students.' : '.') : 'Undone. Slate is as it was before.' }));
+    box.append(h('p', { className: 'why ' + (c.state !== 'saved' ? '' : c.forced ? 'warn' : 'good'), textContent: c.state === 'saved' ? (c.forced ? 'This file still needs correction. ' : '') + 'Saved on Slate as “' + c.savedAs + '” in ' + c.where + (c.t && (c.t.folder || c.t.make || {}).hidden ? ', hidden from students.' : '.') : 'Undone. Slate is as it was before.' }));
     if (c.note) box.append(h('p', { className: 'why bad', textContent: c.note }));
     if (c.state === 'saved' && c.undo) box.append(h('button', { className: 'small', textContent: 'Undo', onclick: () => undo(c) }));
     return box;
@@ -276,8 +283,8 @@ function card(c) {
   const sel = h('select', { disabled: off, onchange: () => { c.from = ''; setPlace(c, sel.value); paint(); } }, h('option', { value: '', textContent: 'Choose' }),
     [...new Set(S.places.map((x) => x.group))].map((g) => h('optgroup', { label: g }, S.places.filter((x) => x.group === g).map((x) => h('option', { value: x.id, textContent: x.label, selected: x.id === c.place })))));
   box.append(label('This file is', sel));
-  const aiLine = { nokey: 'Read with fixed rules only. Add your MahwarGPT key at the top for better reading.', notext: '', student: 'Not sent to MahwarGPT, because it holds students\u2019 work or marks.', coming: 'Not sent to MahwarGPT, because this exam is still to come.', failed: 'MahwarGPT did not help: ' + (c.aiNote || '') }[c.ai];
-  const again = () => { const b = h('button', { className: 'small', textContent: 'Read it with MahwarGPT', disabled: off, onclick: async () => { await useAi(c); settle(c); paint(); } }); return b; };
+  const aiLine = { nokey: 'Read with fixed rules only. Add your MehwarGPT key at the top for better reading.', notext: '', student: 'Not sent to MehwarGPT, because it holds students\u2019 work or marks.', coming: 'Not sent to MehwarGPT, because this exam is still to come.', failed: 'MehwarGPT did not help: ' + (c.aiNote || '') }[c.ai];
+  const again = () => { const b = h('button', { className: 'small', textContent: 'Read it with MehwarGPT', disabled: off, onclick: async () => { await useAi(c); settle(c); paint(); } }); return b; };
   if (!p) { box.append(h('p', { className: 'fix', textContent: 'I could not tell what this file is. Please choose.' })); if (aiLine) box.append(h('p', { className: 'fix', textContent: aiLine })); if (['coming', 'failed'].includes(c.ai)) box.append(again()); return box; }
   if (c.from) box.append(h('p', { className: 'fix', textContent: 'Recognised by ' + c.from + (c.facts.quote.type || c.facts.quote.exam ? ': \u201c' + (c.facts.quote.type || c.facts.quote.exam) + '\u201d' : '') + '.' }));
   if (c.differs) box.append(h('p', { className: 'why warn', textContent: c.differs[0] === '!' ? 'The words inside say it is: ' + c.differs.slice(1) + '.' : 'The file name says something else: ' + c.differs + '.' }));
@@ -301,9 +308,11 @@ function card(c) {
   name.onchange = () => { c.touched = true; c.name = p.type === 'file' ? safeFile(name.value.replace(new RegExp('\\' + c.ext + '$', 'i'), '')) : name.value; judge(c); paint(); };
   box.append(label('Name on Slate' + (p.type === 'file' ? ' (' + c.ext + ' is added)' : ''), name));
   if (p.type === 'file') box.append(h('p', { className: 'fix', textContent: c.t.folder ? 'Goes into the folder “' + plain(c.t.folder.name) + '”, ' + weekName(c.t.folder.sectionNumber) + '.' : 'A new folder “' + c.t.make.name + '” will be made' + (c.t.make.hidden ? ', hidden from students.' : '.') }));
-  if (p.type === 'file' && c.t.folder && !c.t.folder.hidden && (['mid', 'final'].includes(p.set) || /^(best|average|worst|samples)$/.test(p.role || ''))) {
+  if (c.t && c.t.make && maySee(p)) { const v = h('input', { type: 'checkbox', checked: !c.t.make.hidden, disabled: off, onchange: () => { c.shown = v.checked; c.t.make.hidden = !v.checked; paint(); } }); box.append(h('label', { className: 'line' }, v, 'Students can see this folder')); }
+  if (p.type === 'file' && c.t.folder && !c.t.folder.hidden && isSample(p)) {
     const v = h('input', { type: 'checkbox', checked: !!c.hideToo, disabled: off, onchange: () => { c.hideToo = v.checked; } });
     box.append(h('label', { className: 'line' }, v, 'Hide this folder from students (they can see it now)'));
+    const more = hiddenWith(c, p); if (more.length) box.append(h('p', { className: 'why warn', textContent: 'This would also hide: ' + more.slice(0, 3).join(', ') + (more.length > 3 ? ' and more' : '') + '. To hide only the samples, put them in a folder of their own.' }));
   }
   if (p.type === 'file' && c.old && c.old.length) {
     const r = h('select', { disabled: off }, h('option', { value: '', textContent: 'Keep it and add this one' }), c.old.map((o) => h('option', { value: o, textContent: 'Replace “' + o + '”', selected: o === c.replace })));
@@ -340,16 +349,17 @@ document.addEventListener('dragover', () => { if (S) document.body.classList.add
 for (const t of ['dragleave', 'drop']) document.addEventListener(t, (e) => { if (t === 'drop' || !e.relatedTarget) document.body.classList.remove('over'); });
 document.addEventListener('drop', (e) => { if (S && !e.usedByItem && e.dataTransfer && e.dataTransfer.files.length) take([...e.dataTransfer.files], null); });
 
-// ---- exam files that students can see
+// ---- checked samples that students can see
 let naming = false, fixing = false, recountFix = () => {};   // recountFix: the card "Fix all" counts again
 const HIDEABLE = ['folder', 'resource', 'url', 'page', 'pdfprotect'];
 const filesOf = (top) => S.course.items.filter((i) => i.module === 'file' && i.parent === top.name && i.sectionNumber === top.sectionNumber);
-// One line for each folder or file on Slate: the exams must be hidden, checked copies of quizzes and assignments should be.
+// One line for each folder or file on Slate: checked samples of exams must be hidden, checked copies of quizzes and assignments should be.
+// Question papers and solutions are never listed: showing or hiding them is the teacher's own choice.
 export function seenByStudents() {
   const out = new Map(), kind = S.parts.theory && S.parts.theory.result.items;
   if (!kind) return [];
   for (const [key, it] of Object.entries(kind)) {
-    const must = /^(MID|FIN)_[psg]$/.test(key), copies = /^[AQ]\d_g$/.test(key);
+    const must = /^(MID|FIN)_g$/.test(key), copies = /^[AQ]\d_g$/.test(key);
     if (!must && !copies) continue;
     for (const f of it.files || []) {
       for (const x of S.course.items.filter((i) => i.name === f.name && !i.hidden && belongs(S.rules, key, i.name, i.parent))) {
@@ -357,14 +367,16 @@ export function seenByStudents() {
         if (!top || !top.id || top.hidden || !HIDEABLE.includes(top.module)) continue;
         const row = out.get(top.id) || { top, must: false, names: new Set() };
         row.must = row.must || must; if (!x.id) row.names.add(x.name);
-        row.own = row.own || belongs(S.rules, key, top.name, '');
+        row.own = row.own || (must ? !!x.id || samplesIn(S.rules, top.name) : belongs(S.rules, key, top.name, ''));
+        if (must) row.exam = key.slice(0, 3);
         out.set(top.id, row);
       }
     }
   }
-  // a folder that also holds other things (such as the theory folder) is never hidden together with the others
+  // a folder that also holds other things (such as the theory folder, or the question paper) is never hidden together with the others
   for (const r of out.values()) {
-    r.others = r.top.module === 'folder' && !r.own ? filesOf(r.top).map((i) => i.name).filter((n) => !r.names.has(n)) : [];
+    const all = r.top.module === 'folder' ? filesOf(r.top).map((i) => i.name).filter((n) => !r.names.has(n)) : [], papers = r.exam ? ['_p', '_s'].flatMap((x) => ((kind[r.exam + x] || {}).files || []).map((f) => f.name)) : [];
+    r.others = r.own ? all.filter((n) => papers.includes(n)) : all;
   }
   return [...out.values()];
 }
@@ -390,8 +402,8 @@ export function hideRows(rows) {
     };
     go.onclick = () => act(true);
     const li = h('li', { className: 'flaw' }, h('div', { className: 'head' }, h('strong', { textContent: plain(r.top.name) }), h('span', { className: 'tag ' + (r.must ? 'wrong' : 'look'), textContent: r.must ? 'Must be hidden' : 'Better hidden' })),
-      h('p', { className: 'why', textContent: (r.must ? 'Students can see this exam material.' : 'Students can see the checked copies of other students.') + ' ' + weekName(r.top.sectionNumber) + '.' }),
-      r.others.length ? h('p', { className: 'why warn', textContent: 'This folder also holds ' + r.others.length + ' other ' + (r.others.length === 1 ? 'file' : 'files') + ', which would be hidden too: ' + r.others.slice(0, 3).join(', ') + (r.others.length > 3 ? ' and more' : '') + '.' }) : '', msg, go);
+      h('p', { className: 'why', textContent: (r.must ? 'Students can see the checked exam papers of other students.' : 'Students can see the checked copies of other students.') + ' ' + weekName(r.top.sectionNumber) + '.' }),
+      r.others.length ? h('p', { className: 'why warn', textContent: 'This folder also holds ' + r.others.length + ' other ' + (r.others.length === 1 ? 'file' : 'files') + ', which would be hidden too: ' + r.others.slice(0, 3).join(', ') + (r.others.length > 3 ? ' and more' : '') + '.' + (r.must ? ' To hide only the samples, put them in a folder of their own.' : '') }) : '', msg, go);
     return { li, act, top: r.top, must: r.must, alone: !r.others.length, name: plain(r.top.name) };
   });
 }
@@ -562,7 +574,7 @@ export function fixAll(hides, names, missing) {   // hides: from hideRows, names
     const o = open(), n = ['exams', 'names', 'texts', 'copies'].reduce((s, k) => s + (on[k] ? o[k].length : 0), 0), wait = rows.filter((r) => r.needs()).length, left = texts.filter((k) => !S.sent.has(k)).length, any = o.exams.length + o.names.length + o.texts.length + (on.copies ? o.copies.length : 0);
     title.textContent = any ? 'These can be fixed without uploading' : wait || left ? 'These need a short answer, not a file' : S.fixed ? 'Fixed' : 'You may want to look at this';
     for (const k of ['exams', 'names', 'texts', 'copies']) { L[k].el.hidden = !o[k].length; L[k].box.checked = on[k]; }
-    L.exams.text.textContent = 'Hide ' + howMany(o.exams.length, 'exam item') + ' that students can see now';
+    L.exams.text.textContent = 'Hide ' + howMany(o.exams.length, 'item') + ' with checked exam papers of students';
     L.names.text.textContent = 'Correct ' + howMany(o.names.length, 'name');
     L.texts.text.textContent = 'Add ' + howMany(o.texts.length, 'text') + ' to the announcement area';
     L.copies.text.textContent = 'Also hide ' + howMany(o.copies.length, 'item') + ' with checked copies. Look inside first: students may need another file there.';
@@ -589,7 +601,7 @@ export function fixAll(hides, names, missing) {   // hides: from hideRows, names
     const wanted = on.names ? o.names.map((r) => r.job()) : [], jobs = together(S.course, S.kinds, S.rules, shell, wanted), total = hide.length + jobs.length + write.length, did = { hide: 0, names: 0, texts: 0 }, back = S.fixed ? S.fixed.list : [];
     let k = 0; const step = () => say('Saving on Slate: ' + (++k) + ' of ' + total + '. Please keep this course open.');
     say('Saving on Slate. Please keep this course open.');
-    const wrong = await run(async () => {   // the exams first: students should not see them a minute longer
+    const wrong = await run(async () => {   // the checked papers first: other students should not see them a minute longer
       for (const x of hide) if (await x.act(true, true)) { back.push({ hide: x.top }); did.hide++; step(); }
       await saveNames(jobs.map((j) => ({ ...j, done: () => { back.push({ it: j.it, was: j.it.oldName, to: j.it.name }); did.names++; j.done(); step(); } })));
       for (const key of write) { await addText(key); did.texts++; step(); }

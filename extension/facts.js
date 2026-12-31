@@ -1,5 +1,5 @@
 // Reads one file the way the monitoring team does: what is it, for which semester, section and course, which date, which marks.
-// Fixed rules first; MahwarGPT fills what they miss. Every word MahwarGPT reports must really be in the file, or it is not used.
+// Fixed rules first; MehwarGPT fills what they miss. Every word MehwarGPT reports must really be in the file, or it is not used.
 import { askJson } from './ai.js';
 import { classOf } from './engine.js';
 
@@ -53,7 +53,7 @@ export function readFacts(seen) {
   return f;
 }
 
-// ---- MahwarGPT
+// ---- MehwarGPT
 const SYSTEM = 'You read one document of a university teacher and copy facts from it for an audit. Answer ONLY with one JSON object with exactly these keys:\n'
   + '{"document": "<one of: question_paper, solution, assignment, lab_task, project, marks_sheet, lecture, objectives, learning_outcomes, contents, course_log, attendance, reference, lab_manual, marks_distribution, technology, design_skills, effectiveness, other>", '
   + '"document_words": "<up to 8 words copied from the document that show what it is>", "exam": "<quiz, mid_term, final_term, assignment, project, lab or none>", "number": "<number of the quiz, assignment or task, or empty>", '
@@ -68,10 +68,10 @@ export async function readWithAi(seen, facts, course) {
   const a = await askJson(SYSTEM, 'DOCUMENT TEXT:\n"""\n' + part + '\n"""');
   const all = flat(t), real = (s) => { const x = flat(s); return x && all.includes(x) ? String(s).trim() : ''; };
   const f = { ...facts, by: { ...facts.by }, quote: { ...facts.quote }, ai: true };
-  const put = (k, v, q) => { if (v && !f[k]) { f[k] = v; f.by[k] = 'MahwarGPT'; if (q) f.quote[k] = q; } };
+  const put = (k, v, q) => { if (v && !f[k]) { f[k] = v; f.by[k] = 'MehwarGPT'; if (q) f.quote[k] = q; } };
   const doc = String(a.document || ''), proof = real(a.document_words), exam = { quiz: 'quiz', mid_term: 'mid', final_term: 'final', assignment: 'assignment', project: 'project', lab: 'lab' }[a.exam] || '';
   if (proof) {
-    if (['question_paper', 'solution', 'marks_sheet', 'lecture', 'lab_task', 'project'].includes(doc)) { if (!f.type || doc !== 'question_paper') { if (!(f.type === 'solution')) f.type = doc; f.by.type = 'MahwarGPT'; f.quote.type = proof; } } else if (doc === 'assignment') { f.type = 'question_paper'; if (!f.exam) f.exam = 'assignment'; } else if (doc && doc !== 'other' && !f.exam) put('type', doc, proof);
+    if (['question_paper', 'solution', 'marks_sheet', 'lecture', 'lab_task', 'project'].includes(doc)) { if (!f.type || doc !== 'question_paper') { if (!(f.type === 'solution')) f.type = doc; f.by.type = 'MehwarGPT'; f.quote.type = proof; } } else if (doc === 'assignment') { f.type = 'question_paper'; if (!f.exam) f.exam = 'assignment'; } else if (doc && doc !== 'other' && !f.exam) put('type', doc, proof);
     put('exam', exam, proof);
   }
   // a number, date or name counts only when it is really in the file

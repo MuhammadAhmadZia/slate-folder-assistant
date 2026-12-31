@@ -30,7 +30,7 @@ export async function checkFiles({ jobs, rules, fetchFile, progress, pool, ai, t
   });
   progress('Comparing with the rules');
   if (key) await call('key', [key, AI_URL, AI_MODEL]);
-  onAi = key ? (k) => progress('MahwarGPT is reading the files: question ' + k) : null;
+  onAi = key ? (k) => progress('MehwarGPT is reading the files: question ' + k) : null;
   const out = JSON.parse(await call('judge', [plain(input)]));
   onAi = null;
   if (told && out.ai) told(out.ai);

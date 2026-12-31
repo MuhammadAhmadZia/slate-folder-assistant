@@ -12,7 +12,7 @@ import { startAdding, stopAdding, busyAdding, canAdd, choose, dropOn, uploaded, 
 const $ = (id) => document.getElementById(id);
 const h = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids.flat().filter((k) => k != null && k !== '')); return e; };
 const clean = (s) => { const t = document.createElement('textarea'); t.innerHTML = s || ''; return t.value; };
-const cap = (s) => (/^[a-z]+[ :,]/.test(s || '') ? s[0].toUpperCase() + s.slice(1) : s);   // file names stay as they are
+const cap = (s) => ((/^[a-z]+[ :,]/.test(s || '') ? s[0].toUpperCase() + s.slice(1) : s)).replace(/MahwarGPT/g, 'MehwarGPT');   // file names stay as they are
 
 let list = null, settings = null, loaded = null, hasKey = false, tab = null, here = null, busy = false, shown = null, winId = null;
 
@@ -108,13 +108,15 @@ async function check() {
     }
     if (!judged) judged = await explainOnly(makeJobs()).catch((e) => { console.error(e); return makeJobs(); });   // files Slate did not give us say nothing about the teacher's work
     kinds.forEach((k, i) => { parts[k].result = { items: { ...judged[i].items, ...parts[k].extra }, info: parts[k].info, names: parts[k].names }; });
+    // showing or hiding a question paper or solution is the teacher's own choice, so no remark about it
+    for (const k of kinds) for (const [key, it] of Object.entries(parts[k].result.items)) if (/^(MID|FIN)_[ps]$/.test(key)) { it.note = String(it.note || '').split('; ').filter((n) => !/should be hidden/.test(n)).join('; '); if (it.why) it.why = it.why.filter((w) => !/\bhide\b|should be hidden/i.test(w)); }
     // files that were saved although something did not fit stay "not completed" until they are replaced
     const all = (await chrome.storage.local.get('forced')).forced || {}, onSlate = new Set(course.items.map((x) => clean(x.name)));
     const forced = (all[id] || []).filter((f) => onSlate.has(f.item || f.file));
     for (const f of forced) for (const k of kinds) { const it = parts[k].result.items[f.key]; if (it && it.v !== 'No') { it.v = 'Invalid'; it.note = 'saved although it did not fit'; it.why = ['The file \u201c' + f.file + '\u201d was saved although something did not fit.', ...f.why]; } }
     const keepForced = async () => { const now = (await chrome.storage.local.get('forced')).forced || {}; await chrome.storage.local.set({ forced: { ...now, [id]: shown ? shown.forced : forced } }); };
     if (stopped) warnNote('The files could not be opened, so only the file names were checked. ' + (stopped instanceof SlateError ? problemText(stopped) : 'Please press the button again.'));
-    if (asked && asked[1]) warnNote(asked[0] ? 'MahwarGPT did not answer ' + asked[1] + ' of ' + (asked[0] + asked[1]) + ' questions. Fixed rules were used there.' : 'MahwarGPT did not answer, so only fixed rules were used. Test your key at the top.');
+    if (asked && asked[1]) warnNote(asked[0] ? 'MehwarGPT did not answer ' + asked[1] + ' of ' + (asked[0] + asked[1]) + ' questions. Fixed rules were used there.' : 'MehwarGPT did not answer, so only fixed rules were used. Test your key at the top.');
     if (!course.gradesRead) warnNote('The marks of this course could not be read, so quizzes and assignments may show as not marked.');
     if (course.skipped.length) warnNote('These items could not be opened on Slate: ' + course.skipped.join(', '));
     const { part } = await chrome.storage.local.get('part');
@@ -223,11 +225,11 @@ function results() {
   paintCards();
 }
 
-// ------------------------------------------------------------ MahwarGPT key
+// ------------------------------------------------------------ MehwarGPT key
 async function keyLine(text, cls) {
   const k = await getKey();
   hasKey = !!k; $('nokey').hidden = hasKey || busy || !(here && here.courseId);
-  $('aline').textContent = k ? 'MahwarGPT: connected with your key' : 'Add your MahwarGPT API key';
+  $('aline').textContent = k ? 'MehwarGPT: connected with your key' : 'Add your MehwarGPT API key';
   $('ahave').hidden = !k; $('aadd').hidden = !!k;
   $('amsg').textContent = text || ''; $('amsg').className = 'why ' + (cls || '');
 }
@@ -235,10 +237,10 @@ $('aform').onsubmit = async (e) => {
   e.preventDefault();
   const k = $('akey').value.trim(); if (!k) return;
   $('asave').disabled = true; $('amsg').className = 'why'; $('amsg').textContent = 'Testing the key';
-  try { await testKey(k); await setKey(k); $('akey').value = ''; await keyLine('The key works. Files you add and every check now use MahwarGPT.', 'good'); } catch (x) { if (x.code === 'ANSWER') { await setKey(k); $('akey').value = ''; await keyLine('The key was accepted.', 'good'); } else await keyLine(x.message + ' The key was not saved.', 'bad'); }
+  try { await testKey(k); await setKey(k); $('akey').value = ''; await keyLine('The key works. Files you add and every check now use MehwarGPT.', 'good'); } catch (x) { if (x.code === 'ANSWER') { await setKey(k); $('akey').value = ''; await keyLine('The key was accepted.', 'good'); } else await keyLine(x.message + ' The key was not saved.', 'bad'); }
   $('asave').disabled = false;
 };
-$('atest').onclick = async () => { $('amsg').className = 'why'; $('amsg').textContent = 'Testing the key'; try { await testKey(); await keyLine('MahwarGPT answered. The key works.', 'good'); } catch (x) { await keyLine(x.message, 'bad'); } };
+$('atest').onclick = async () => { $('amsg').className = 'why'; $('amsg').textContent = 'Testing the key'; try { await testKey(); await keyLine('MehwarGPT answered. The key works.', 'good'); } catch (x) { await keyLine(x.message, 'bad'); } };
 $('aremove').onclick = async () => { await setKey(''); await keyLine('The key was removed from this Chrome.'); };
 keyLine();
 

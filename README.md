@@ -13,7 +13,7 @@ A free Chrome extension for the **faculty of CS & IT, University of Lahore**. It
 **In one press it can**
 
 - show what is completed and what is not
-- **fix all** that needs no new file: wrong names, visible exam papers, missing announcement text
+- **fix all** that needs no new file: wrong names, checked exam papers that other students can see, missing announcement text
 - put a file in the right folder and week, with the right name
 
 **Before it saves anything it checks**
@@ -59,7 +59,7 @@ A folder named "Finals" is found, the official name is shown, and one press chan
 <details>
 <summary><b>How it adds a missing file</b></summary>
 <br>
-Press Upload now, or drop the file on the item. With your own MahwarGPT key the file is read and checked, and goes to Slate by itself when everything fits.
+Press Upload now, or drop the file on the item. With your own MehwarGPT key the file is read and checked, and goes to Slate by itself when everything fits.
 <br><br>
 <img src="images/missing.png" width="360" alt="A missing item with the button Upload now"> <img src="images/uploaded.png" width="360" alt="The file is saved with the right name">
 </details>
@@ -75,7 +75,7 @@ You see what does not fit. You can still save it, but the item stays "not comple
 <details>
 <summary><b>Notifications and settings</b></summary>
 <br>
-The bell shows messages of the Slate Monitoring team and changes of the requirements. The gear holds your MahwarGPT key, which stays in your Chrome.
+The bell shows messages of the Slate Monitoring team and changes of the requirements. The gear holds your MehwarGPT key, which stays in your Chrome.
 <br><br>
 <img src="images/bell.png" width="360" alt="Notifications"> <img src="images/settings.png" width="360" alt="Settings">
 </details>
@@ -87,8 +87,8 @@ The bell shows messages of the Slate Monitoring team and changes of the requirem
 - It works in your own Slate page with your own login. It never sees your password.
 - Slate changes only when you press a button.
 - Announcement text that you type (your name, office, email, counselling hours, TAI, batch coordinator) stays in your Chrome, so that it can be offered again in your next course. The class schedule is not kept.
-- Files go only to Slate. If you add a MahwarGPT key, their text is also read by the university's MahwarGPT.
-- Files recognised as checked copies or marks are not sent to MahwarGPT when you upload them.
+- Files go only to Slate. If you add a MehwarGPT key, their text is also read by the university's MehwarGPT.
+- Files recognised as checked copies or marks are not sent to MehwarGPT when you upload them.
 - Records for the monitoring team are switched off. If the team switches them on, the panel says so. They hold the state of each item, file names, file fingerprints and a coded mark of the internet connection, never the files, students' names or marks, or your key.
 - To stop misuse, broken or far too many messages to the records address may be logged for up to 90 days with their internet address, rough place and browser. Normal use of the extension is not in that log.
 </details>

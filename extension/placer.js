@@ -154,4 +154,5 @@ export function belongs(rules, key, name, parent) {
   return re(rules, /^MID/.test(key) ? 'mid_term' : 'final_term').test(n) && !/\bquiz/.test(n);
 }
 
+export const samplesIn = (rules, name) => re(rules, 'samples').test(normalizer(rules)(name));
 export { hasLabItems, checklist };
