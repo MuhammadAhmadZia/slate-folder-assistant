@@ -7,7 +7,7 @@ import { showBanner } from './banner.js';
 import { getKey, setKey, testKey } from './ai.js';
 import { refresh, inbox, markRead, badge, sayDate } from './online.js';
 import { fingerprint, record } from './records.js';
-import { startAdding, stopAdding, busyAdding, canAdd, choose, dropOn, uploaded, nameList, busyNaming, isText, textForm, seenByStudents, hideList, paint as paintCards } from './add.js';
+import { startAdding, stopAdding, busyAdding, canAdd, choose, dropOn, uploaded, nameRows, nameList, busyNaming, isText, textForm, seenByStudents, hideRows, fixAll, paint as paintCards } from './add.js';
 
 const $ = (id) => document.getElementById(id);
 const h = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids.flat().filter((k) => k != null && k !== '')); return e; };
@@ -119,7 +119,8 @@ async function check() {
     if (course.skipped.length) warnNote('These items could not be opened on Slate: ' + course.skipped.join(', '));
     const { part } = await chrome.storage.local.get('part');
     const saved = (part || {})[id];
-    shown = { list: L, ticked, prints, forced, keepForced, withAi: !!(asked && asked[0]), course, parts, kinds, rules, reader, section: (t) => classOf(t).section, changed: () => { $('check').textContent = 'Check again to see the new result'; }, kind: kinds.includes(saved) ? saved : kinds[0], at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), notes };
+    const { details } = await chrome.storage.local.get('details');
+    shown = { details: details || {}, texts: {}, sent: new Set(), redraw: () => { if (shown) results(); }, go: (k) => { shown.kind = k; results(); }, list: L, ticked, prints, forced, keepForced, withAi: !!(asked && asked[0]), course, parts, kinds, rules, reader, section: (t) => classOf(t).section, changed: () => { $('check').textContent = 'Check again to see the new result'; }, kind: kinds.includes(saved) ? saved : kinds[0], at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), notes };
   } catch (e) {
     notes.push(h('p', { className: 'notice bad', textContent: problemText(e) }));
     if (!(e instanceof SlateError)) console.error(e);
@@ -200,9 +201,10 @@ function results() {
     return b;
   })));
   out.push(score(sum[kind]));
-  const open = seenByStudents();
-  if (open.length) out.push(h('h2', { textContent: 'Students can see these' }), ...hideList(open));
-  const names = nameList(kind);
+  const hides = hideRows(seenByStudents()), named = Object.fromEntries(kinds.map((k) => [k, nameRows(k)]));
+  if (!guide) out.push(...fixAll(hides, kinds.flatMap((k) => named[k]), kinds.flatMap((k) => sum[k].rows.filter((r) => r.v !== 'Yes'))));
+  if (hides.length) out.push(h('h2', { textContent: 'Students can see these' }), h('ul', {}, hides.map((x) => x.li)));
+  const names = nameList(named[kind]);
   if (names.length) out.push(h('h2', { className: 'big', textContent: 'Names to correct (' + parts[kind].result.names.filter((x) => !x.ok && !x.fixed).length + ')' }), ...names);
   const todo = rows.filter((r) => !/_nom$/.test(r.key) && (r.v !== 'Yes' || uploaded(r.key))), done = rows.filter((r) => !todo.includes(r) && r.v === 'Yes');
   if (todo.length > 3 && !guide && (sum[kind].done < sum[kind].total * 0.4)) out.push(h('div', { className: 'notice start' }, h('strong', { textContent: 'This folder is mostly empty.' }), h('p', { textContent: 'You can fill it one step at a time. You give the files, and each one goes to its place with the right name.' }), h('button', { className: 'main', textContent: 'Build it step by step', onclick: () => { guide = { at: 0 }; results(); $('result').scrollIntoView(); } })));

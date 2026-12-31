@@ -13,9 +13,8 @@ A free Chrome extension for the **faculty of CS & IT, University of Lahore**. It
 **In one press it can**
 
 - show what is completed and what is not
-- replace a wrong name with the official one, or all of them
+- **fix all** that needs no new file: wrong names, visible exam papers, missing announcement text
 - put a file in the right folder and week, with the right name
-- hide exam papers that students can see
 
 **Before it saves anything it checks**
 
@@ -40,6 +39,14 @@ You need Google Chrome on a computer. It takes about three minutes, once.
 The [guide (PDF)](docs/Slate-Folder-Assistant-Guide.pdf) shows every step with pictures.
 
 ## Open what you want to see
+
+<details>
+<summary><b>Fix all with one press</b></summary>
+<br>
+Everything that needs no new file, for lecture and lab together. You see every new name before you press, and Undo all takes the names and the hiding back.
+<br><br>
+<img src="images/fixall.png" width="350" alt="The list of what can be fixed without uploading, with the button Fix all"> <img src="images/fixdone.png" width="350" alt="The result, with Undo all">
+</details>
 
 <details>
 <summary><b>How it corrects a name</b></summary>
@@ -79,6 +86,7 @@ The bell shows messages of the Slate Monitoring team and changes of the requirem
 
 - It works in your own Slate page with your own login. It never sees your password.
 - Slate changes only when you press a button.
+- Announcement text that you type (your name, office, email, counselling hours, TAI, batch coordinator) stays in your Chrome, so that it can be offered again in your next course. The class schedule is not kept.
 - Files go only to Slate. If you add a MahwarGPT key, their text is also read by the university's MahwarGPT.
 - Files recognised as checked copies or marks are not sent to MahwarGPT when you upload them.
 - Records for the monitoring team are switched off. If the team switches them on, the panel says so. They hold the state of each item, file names, file fingerprints and a coded mark of the internet connection, never the files, students' names or marks, or your key.

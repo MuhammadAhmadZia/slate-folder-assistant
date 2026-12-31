@@ -103,3 +103,8 @@ select:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 .name .upload { display: inline-block; } .name .head strong { font-weight: 500; } .f textarea { width: 100%; margin-top: 3px; padding: 8px; font: inherit; font-size: 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; resize: vertical; } .upload:disabled { opacity: .5; cursor: default; }
 .aim { outline: 2px dashed var(--navy); outline-offset: 4px; border-radius: 4px; } .start .main { margin-top: 10px; } .nav { display: flex; gap: 8px; margin: 12px 0 4px; } .nav .main { width: auto; flex: 1; } .step .flaw { border-top: 0; }
 @media (prefers-color-scheme: dark) { :root { color-scheme: dark; } }
+
+/* Fix all */
+.fixall { margin-top: 16px; padding: 14px; background: var(--fill); } .fixall > strong { display: block; font-size: 15.5px; } .fixall .line { align-items: flex-start; font-size: 14px; } .fixall .line input { margin-top: 3px; flex: none; }
+.fixall details { margin: 8px 0 0; font-size: 13px; } .fixall label + details { margin: 4px 0 0 25px; } .fixall .main { margin-top: 12px; } .fixall > .fix:empty { display: none; } .fixall summary { font-weight: 400; color: var(--navy); } .fixall .link { display: block; text-align: left; } .fixall .text { margin-top: 12px; }
+.pairs { max-height: 260px; overflow: auto; } .pairs li { padding: 7px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; } .pairs span { display: block; color: var(--soft); } .pairs b { font-weight: 600; }

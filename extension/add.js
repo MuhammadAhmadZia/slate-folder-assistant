@@ -1,7 +1,7 @@
 // "Add a file": drop a file, see where it goes and what it will be called, then press Save.
 import { SlateError } from './reader.js';
 import { Writer } from './writer.js';
-import { evaluate } from './engine.js';
+import { evaluate, classOf } from './engine.js';
 import { checkFiles, peek } from './checker.js';
 import { places, placeForRow, guess, placeFromFacts, target, officialName, safeFile, belongs } from './placer.js';
 import { newName, dateIn, ROLES, fieldLabel } from './nomen.js';
@@ -341,6 +341,7 @@ for (const t of ['dragleave', 'drop']) document.addEventListener(t, (e) => { if 
 document.addEventListener('drop', (e) => { if (S && !e.usedByItem && e.dataTransfer && e.dataTransfer.files.length) take([...e.dataTransfer.files], null); });
 
 // ---- exam files that students can see
+let naming = false, fixing = false, recountFix = () => {};   // recountFix: the card "Fix all" counts again
 const HIDEABLE = ['folder', 'resource', 'url', 'page', 'pdfprotect'];
 const filesOf = (top) => S.course.items.filter((i) => i.module === 'file' && i.parent === top.name && i.sectionNumber === top.sectionNumber);
 // One line for each folder or file on Slate: the exams must be hidden, checked copies of quizzes and assignments should be.
@@ -369,38 +370,37 @@ export function seenByStudents() {
 }
 const markHidden = (top, hide) => { top.hidden = hide; for (const i of filesOf(top)) i.hidden = hide; };
 let hiding = false;
-export function hideList(rows) {
-  const jobs = [], ul = h('ul', {}, rows.map((r) => {
+export function hideRows(rows) {
+  recountFix = () => {};   // the old card is gone
+  return rows.map((r) => {
     const msg = h('p', { className: 'fix' }), go = h('button', { className: 'small', textContent: 'Hide from students' });
-    const act = async (hide) => {
-      if (hiding || busyAdding()) return false;
+    const act = async (hide, together) => {
+      if (hiding || busyAdding() || (naming && !together)) return false;
       hiding = true; go.disabled = true; msg.className = 'fix'; msg.textContent = 'Saving on Slate';
-      let done = false;
+      let done = false, wrong = null;
       try {
         await new Writer(S.tabId, S.course.courseId).form({ update: r.top.id, set: { visible: hide ? 0 : 1 } });
         markHidden(r.top, hide); S.changed(); done = true;
         msg.className = hide ? 'why good' : 'fix'; msg.textContent = hide ? 'Hidden from students.' : 'Undone. Students can see it again.';
-        go.textContent = hide ? 'Undo' : 'Hide from students'; go.onclick = () => act(!hide);
-      } catch (e) { msg.className = 'why bad'; msg.textContent = explain(e); }
+        go.textContent = hide ? 'Undo' : 'Hide from students'; go.onclick = () => act(!hide); recountFix();
+      } catch (e) { wrong = e; msg.className = 'why bad'; msg.textContent = explain(e); }
       hiding = false; go.disabled = false;
+      if (wrong && together) throw wrong;
       return done;
     };
     go.onclick = () => act(true);
-    if (r.must && !r.others.length) jobs.push(() => (r.top.hidden ? true : act(true)));
-    return h('li', { className: 'flaw' }, h('div', { className: 'head' }, h('strong', { textContent: plain(r.top.name) }), h('span', { className: 'tag ' + (r.must ? 'wrong' : 'look'), textContent: r.must ? 'Must be hidden' : 'Better hidden' })),
+    const li = h('li', { className: 'flaw' }, h('div', { className: 'head' }, h('strong', { textContent: plain(r.top.name) }), h('span', { className: 'tag ' + (r.must ? 'wrong' : 'look'), textContent: r.must ? 'Must be hidden' : 'Better hidden' })),
       h('p', { className: 'why', textContent: (r.must ? 'Students can see this exam material.' : 'Students can see the checked copies of other students.') + ' ' + weekName(r.top.sectionNumber) + '.' }),
       r.others.length ? h('p', { className: 'why warn', textContent: 'This folder also holds ' + r.others.length + ' other ' + (r.others.length === 1 ? 'file' : 'files') + ', which would be hidden too: ' + r.others.slice(0, 3).join(', ') + (r.others.length > 3 ? ' and more' : '') + '.' }) : '', msg, go);
-  }));
-  if (jobs.length < 2) return [ul];
-  const all = h('button', { className: 'main quiet all', textContent: 'Hide all ' + jobs.length + ' exam items', onclick: async () => { all.disabled = true; for (const j of jobs) if (!await j()) break; } });
-  return [ul, all];
+    return { li, act, top: r.top, must: r.must, alone: !r.others.length, name: plain(r.top.name) };
+  });
 }
 
 // ---- names that do not follow the nomenclature
 const writer = () => new Writer(S.tabId, S.course.courseId);
 const topOf = (it) => S.course.items.find((f) => f.module === 'folder' && f.name === String(it.parent).split(' / ')[0] && f.sectionNumber === it.sectionNumber);
 function renamed(it, to) {   // the course in memory follows
-  const was = it.name;
+  const was = it.name; it.oldName = was;
   if (it.module === 'folder') for (const k of S.course.items) if (k.module === 'file' && k.sectionNumber === it.sectionNumber && String(k.parent).split(' / ')[0] === was) k.parent = to + String(k.parent).slice(was.length);
   for (const f of S.forced || []) if (f.file === plain(was)) f.file = to;
   it.name = to; it.shownName = to;
@@ -411,18 +411,20 @@ async function saveNames(list) {   // [{ it, to }]; files of one folder are save
   for (const x of list) if (x.it.id) { await writer().rename(x.it.id, x.to); x.was = x.it.name; renamed(x.it, x.to); x.done(); }
   for (const [f, l] of boxes) { await writer().form({ update: f.id, area: 'files', files: l.map((x) => ({ rename: plain(x.it.name), to: x.to })) }); for (const x of l) { x.was = x.it.name; renamed(x.it, x.to); x.done(); } }
 }
-let naming = false, showAll = false;
+let showAll = false;
 export const busyNaming = () => naming;
-export function nameList(kind) {
+export function nameRows(kind) {
   const bad = (S.parts[kind].result.names || []).filter((x) => !x.ok && !x.fixed);
   if (!bad.length) return [];
-  const shell = S.kinds.length === 1 && S.kinds[0] === 'lab', before = state(S.course, S.kinds, S.rules, shell), rows = [], out = [];
+  const shell = S.kinds.length === 1 && S.kinds[0] === 'lab', before = state(S.course, S.kinds, S.rules, shell), rows = [];
   for (const b of bad) {
-    const it = b.item, was = plain(it.name), li = h('li', { className: 'flaw name' }), top = it.id ? null : topOf(it), can = it.id || (top && !/ \/ /.test(it.parent)), extra = {};
+    const it = b.item, was = plain(it.name), li = h('li', { className: 'flaw name' }), top = it.id ? null : topOf(it), can = it.id || (top && !/ \/ /.test(it.parent)), extra = b.extra = b.extra || {};   // answers stay when the list is drawn again
     const msg = h('p', { className: 'fix' }), go = h('button', { className: 'upload', textContent: 'Fix name' }), body = h('div');
-    let to = '', missing = [], hand = null, risky = false;
+    let to = '', missing = [], hand = b.hand == null ? null : b.hand, risky = false;
     const where = (it.parent ? 'File in \u201c' + plain(it.parent) + '\u201d, ' : '') + weekName(it.sectionNumber);
-    const draw = () => {
+    const needs = () => !!can && !b.old && !b.fixed && !risky && hand == null && ((b.choose && !extra.role) || missing.length > 0);
+    const draw = () => { paintRow(); li.classList.toggle('needs', needs()); recountFix(); };
+    const paintRow = () => {
       body.replaceChildren();
       if (b.old) { body.append(h('p', { className: 'why warn', textContent: b.old })); go.hidden = true; return; }
       if (b.choose && !extra.role) {
@@ -433,44 +435,45 @@ export function nameList(kind) {
       if (!s) { body.append(h('p', { className: 'fix', textContent: 'The nomenclature has no name for this.' })); go.hidden = true; return; }
       to = s.name; missing = s.missing;
       if (b.slip) body.append(h('p', { className: 'why warn', textContent: 'The date in this name is not in ' + S.rules.semester.name + '.' }));
-      const known = missing.length ? h('div', { className: 'two' }, missing.map((k) => { const e = h('input', { type: ['given', 'due', 'date'].includes(k) ? 'date' : k === 'time' ? 'time' : 'number', min: 1, value: extra[k] || '' }); if (k === 'date' && b.what.set === 'lecture') [e.min, e.max] = daysOf(S.course, S.rules, it.sectionNumber); e.onchange = () => { extra[k] = e.value; draw(); }; return label(fieldLabel[k] || k, e); })) : '';
+      const asked = [...new Set([...missing, ...Object.keys(extra).filter((k) => k !== 'role')])];   // an answer can still be changed
+      const known = asked.length ? h('div', { className: 'two' }, asked.map((k) => { const e = h('input', { type: ['given', 'due', 'date'].includes(k) ? 'date' : k === 'time' ? 'time' : 'number', min: 1, value: extra[k] || '' }); if (k === 'date' && b.what.set === 'lecture') [e.min, e.max] = daysOf(S.course, S.rules, it.sectionNumber); e.onchange = () => { if (e.value && !e.checkValidity()) { e.reportValidity(); return; } if (e.value) extra[k] = e.value; else delete extra[k]; draw(); }; return label(fieldLabel[k] || k, e); })) : '';
       if (hand == null) body.append(h('p', { className: 'right' }, h('span', { textContent: 'Right name' }), to), known);
-      else { const t = h('textarea', { value: hand, rows: 3 }); t.oninput = () => { hand = t.value; }; body.append(label('Name on Slate', t)); }
+      else { const t = h('textarea', { value: hand, rows: 3 }); t.oninput = () => { hand = b.hand = t.value; recountFix(); }; body.append(label('Name on Slate', t)); }
       const lost = hand == null && !missing.length ? harm(S.course, S.kinds, S.rules, shell, before, it, to) : [];
       risky = lost.length > 0;
       if (risky) body.append(h('p', { className: 'why warn', textContent: 'With this name \u201c' + lost.map((k) => (S.list.items[k] || {}).title || k).join('\u201d and \u201c') + '\u201d would not be found any more. Please check what this file is first.' }));
       go.disabled = hand == null && missing.length > 0; go.hidden = !can || (risky && hand == null);
       if (!can) body.append(h('p', { className: 'fix', textContent: 'This file is in a subfolder. Please rename it on Slate.' }));
     };
-    const edit = h('button', { className: 'link', textContent: 'Write it myself', onclick: () => { hand = hand == null ? to.replace(/\u2026/g, '') : null; edit.textContent = hand == null ? 'Write it myself' : 'Use the right name'; draw(); } });
+    const edit = h('button', { className: 'link', textContent: 'Write it myself', onclick: () => { hand = b.hand = hand == null ? to.replace(/\u2026/g, '') : null; edit.textContent = hand == null ? 'Write it myself' : 'Use the right name'; draw(); } });
     const done = () => {
       const now = it.name, tag = li.querySelector('.tag'); b.fixed = true; tag.className = 'tag ok'; tag.textContent = 'Right name'; body.replaceChildren(h('p', { className: 'why good', textContent: 'Renamed to \u201c' + now + '\u201d.' })); edit.remove(); msg.textContent = '';
       go.textContent = 'Undo'; go.className = 'small'; go.disabled = false; go.hidden = false;
       go.onclick = () => act([{ it, to: was, done: () => { b.fixed = false; tag.className = 'tag wrong'; tag.textContent = 'Wrong name'; body.replaceChildren(h('p', { className: 'fix', textContent: 'Undone. The old name is back.' })); go.remove(); recount(kind); } }], msg, go);
-      recount(kind);
+      li.classList.remove('needs'); recount(kind); recountFix();
     };
     const job = () => { let n = hand == null ? to : hand.trim(); if (!it.id) { const e = extension(was); n = safeFile(n.slice(0, n.length - extension(n).length)) + e; } return { it, to: n, done }; };
     go.onclick = () => { const j = job(); if (!j.to || j.to === was) { msg.textContent = 'This is the name it has now.'; return; } act([j], msg, go); };
     draw();
     li.append(h('div', { className: 'head' }, h('strong', { textContent: was }), h('span', { className: 'tag wrong', textContent: b.old ? 'Wrong file' : 'Wrong name' })), h('p', { className: 'fix', textContent: where }), body, msg, go, b.old || !can ? '' : edit);
-    rows.push({ li, ready: () => can && !risky && !b.old && !b.fixed && !(b.choose && !extra.role) && !missing.length && to && to !== was, job });
+    const goal = () => job().to;
+    rows.push({ li, b, it, was, kind, needs, goal, ready: () => !!can && !b.old && !b.fixed && (hand != null ? !!hand.trim() : !risky && !(b.choose && !extra.role) && !missing.length && !!to) && goal() !== was, job });
   }
+  return rows.sort((x, y) => y.needs() - x.needs());   // names that need an answer come first
+}
+export function nameList(rows) {
+  if (!rows.length) return [];
+  const out = [];
   const max = 6, ul = h('ul', {}, rows.map((r, i) => { r.li.hidden = !showAll && i >= max; return r.li; }));
-  const n = rows.filter((r) => r.ready()).length;
-  if (n > 1) {
-    const all = h('button', { className: 'main all', textContent: 'Fix all ' + n + ' names' }), msg = h('p', { className: 'fix' });
-    all.onclick = async () => { const l = together(S.course, S.kinds, S.rules, shell, rows.filter((r) => r.ready()).map((r) => r.job())); if (await act(l, msg, all, (k) => { msg.textContent = 'Saving on Slate: ' + k + ' of ' + l.length; })) { all.remove(); msg.className = 'why good'; msg.textContent = l.length + ' names are right now.'; } };
-    out.push(h('p', { className: 'fix', textContent: 'Every name is shown below before you press. Each one can be taken back.' }), all, msg);
-  }
   out.push(ul);
   if (rows.length > max && !showAll) { const more = h('button', { className: 'small', textContent: 'Show all ' + rows.length, onclick: () => { showAll = true; rows.forEach((r) => { r.li.hidden = false; }); more.remove(); } }); out.push(more); }
   return out;
 }
-async function act(list, msg, button, step) {
+async function act(list, msg, button) {
   if (naming || busyAdding()) return false;
   naming = true; button.disabled = true; msg.className = 'fix'; msg.textContent = 'Saving on Slate';
-  let k = 0, fine = false;
-  try { await saveNames(list.map((j) => ({ ...j, done: () => { j.done(); if (step) step(++k); } }))); S.changed(); fine = true; } catch (e) { msg.className = 'why bad'; msg.textContent = explain(e); if (!(e instanceof SlateError)) console.error(e); }
+  let fine = false;
+  try { await saveNames(list); S.changed(); fine = true; } catch (e) { msg.className = 'why bad'; msg.textContent = explain(e); if (!(e instanceof SlateError)) console.error(e); }
   naming = false; button.disabled = false;
   return fine;
 }
@@ -491,24 +494,123 @@ const TEXTS = {
 };
 const own = (key) => key.replace(/^[TL]_/, '');
 export const isText = (row) => !!TEXTS[own(row.key)];
+// What the teacher wrote once is offered again in the next course: the own details, counselling hours, and the TAI and batch
+// coordinator of the same program. It stays in this Chrome. The class schedule is different in every course and is never offered.
+const memory = (key) => (/^(tai|bc)$/.test(own(key)) ? (classOf(S.course.title).program || 'course') + ':' + own(key) : key);
+function valuesOf(key) {
+  if (S.texts[key]) return S.texts[key];
+  const v = S.texts[key] = {}, old = S.details[memory(key)] || {};
+  if (own(key) === 'teacher') { v.name = S.course.teachers[0] || ''; if (old.name && (!v.name || old.name === v.name)) Object.assign(v, old); } else if (own(key) === 'counsel') { if (old.hours) v.hours = old.hours; } else if (/^(tai|bc)$/.test(own(key))) Object.assign(v, old);
+  return v;
+}
+function textProblem(key) {
+  const v = valuesOf(key), empty = TEXTS[own(key)].fields.filter(([k]) => !v[k]);
+  if (empty.length) return 'Please fill in: ' + empty.map((f) => f[1].toLowerCase()).join(', ') + '.';
+  return v.email && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v.email) ? 'Please check the email address.' : '';
+}
+const textHead = (key) => (/^L_/.test(key) ? 'Lab: ' : '') + TEXTS[own(key)].head;
+function textInputs(key) {
+  const v = valuesOf(key);
+  return TEXTS[own(key)].fields.map(([k, text, type]) => { const e = type === 'area' ? h('textarea', { rows: 3, value: v[k] || '' }) : h('input', { type: type || 'text', value: v[k] || '' }); e.oninput = () => { v[k] = e.value.trim(); recountFix(); }; return label(text, e); });
+}
+async function addText(key) {
+  const t = TEXTS[own(key)], lab = /^L_/.test(key), v = valuesOf(key), head = (lab ? 'Lab ' : own(key) === 'teacher' ? 'Course ' : '') + t.head, lines = t.fields.map(([k, text]) => [(t.names || {})[k] || text, v[k]]);
+  await writer().form({ add: 'label', section: 0, set: { 'introeditor[text]': '<h5>' + esc(head) + '</h5><p>' + lines.map(([a, b]) => '<strong>' + esc(a) + ':</strong> ' + esc(b)).join('<br>') + '</p>' }, maybe: { name: head } });
+  S.sent.add(key); S.course.labels.push(head + ' ' + lines.map((l) => l.join(': ')).join(' '));
+  if (/^(teacher|counsel|tai|bc)$/.test(own(key))) { const keep = own(key) === 'counsel' ? { hours: v.hours } : { ...v }, all = (await chrome.storage.local.get('details')).details || {}; all[memory(key)] = S.details[memory(key)] = keep; await chrome.storage.local.set({ details: all }); }
+  const kind = lab ? 'lab' : 'theory', now = evaluate(S.course, kind, S.course.teachers, S.rules, { separateLab: S.kinds.length === 1 && S.kinds[0] === 'lab', list: S.list, kinds: S.kinds }).items[key];
+  if (now) S.parts[kind].result.items[key] = Object.assign(now, { key });
+  S.ticked(key); S.changed(); recountFix();
+  return now;
+}
 export function textForm(row, box) {
-  const t = TEXTS[own(row.key)], lab = /^L_/.test(row.key), v = {}, msg = h('p', { className: 'fix' });
-  if (own(row.key) === 'teacher') v.name = S.course.teachers[0] || '';
-  const input = ([k, text, type]) => { const e = type === 'area' ? h('textarea', { rows: 3, value: v[k] || '' }) : h('input', { type: type || 'text', value: v[k] || '' }); e.oninput = () => { v[k] = e.value.trim(); }; return label(text, e); };
+  const msg = h('p', { className: 'fix' });
   const go = h('button', { className: 'main', textContent: 'Add to the announcement area', onclick: async () => {
-    const empty = t.fields.filter(([k]) => !v[k]); if (empty.length) { msg.className = 'why bad'; msg.textContent = 'Please fill in: ' + empty.map((f) => f[1].toLowerCase()).join(', ') + '.'; return; }
-    if (v.email && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v.email)) { msg.className = 'why bad'; msg.textContent = 'Please check the email address.'; return; }
+    const no = textProblem(row.key); if (no) { msg.className = 'why bad'; msg.textContent = no; return; }
     if (busyAdding() || naming) return;
     naming = true; go.disabled = true; msg.className = 'fix'; msg.textContent = 'Saving on Slate';
-    const head = (lab ? 'Lab ' : own(row.key) === 'teacher' ? 'Course ' : '') + t.head, lines = t.fields.map(([k, text]) => [(t.names || {})[k] || text, v[k]]);
     try {
-      await writer().form({ add: 'label', section: 0, set: { 'introeditor[text]': '<h5>' + esc(head) + '</h5><p>' + lines.map(([a, b]) => '<strong>' + esc(a) + ':</strong> ' + esc(b)).join('<br>') + '</p>' }, maybe: { name: head } });
-      S.course.labels.push(head + ' ' + lines.map((l) => l.join(': ')).join(' '));
-      const kind = lab ? 'lab' : 'theory', now = evaluate(S.course, kind, S.course.teachers, S.rules, { separateLab: S.kinds.length === 1 && S.kinds[0] === 'lab', list: S.list, kinds: S.kinds }).items[row.key];
-      if (now) S.parts[kind].result.items[row.key] = Object.assign(now, { key: row.key });
-      S.ticked(row.key); S.changed(); box.replaceChildren(h('p', { className: 'why good', textContent: 'Added to the announcement area at the top of your course.' + (now && now.v !== 'Yes' ? ' ' + (now.note || '') : '') }));
+      const now = await addText(row.key);
+      box.replaceChildren(h('p', { className: 'why good', textContent: 'Added to the announcement area at the top of your course.' + (now && now.v !== 'Yes' ? ' ' + (now.note || '') : '') }));
     } catch (e) { msg.className = 'why bad'; msg.textContent = explain(e); go.disabled = false; }
     naming = false;
   } });
-  box.replaceChildren(h('div', { className: 'card' }, h('strong', { textContent: (lab ? 'Lab: ' : '') + t.head }), t.fields.map(input), msg, go));
+  box.replaceChildren(h('div', { className: 'card' }, h('strong', { textContent: textHead(row.key) }), textInputs(row.key), msg, go));
+}
+
+// ---- Fix all: everything that needs no upload, in lecture and lab together
+const howMany = (n, one, many) => n + ' ' + (n === 1 ? one : many || one + 's');
+export function fixAll(hides, names, missing) {   // hides: from hideRows, names: from nameRows of every part, missing: items not completed
+  recountFix = () => {};
+  const seen = new Set(), rows = names.filter((r) => !seen.has(r.it) && seen.add(r.it)), exams = hides.filter((x) => x.must && x.alone), copies = hides.filter((x) => !x.must && x.alone);
+  const texts = missing.filter((r) => isText(r) && !S.sent.has(r.key)).map((r) => r.key);
+  const on = S.fixOn = S.fixOn || { exams: true, copies: false, names: true, texts: true };
+  const open = () => ({ exams: exams.filter((x) => !x.top.hidden), copies: copies.filter((x) => !x.top.hidden), names: rows.filter((r) => r.ready()), texts: texts.filter((k) => !S.sent.has(k) && !textProblem(k)) });
+  const first = open(), waiting = rows.filter((r) => r.needs()).length;
+  if (!S.fixed && first.exams.length + first.copies.length + first.names.length + texts.length + waiting < 2) return [];
+
+  const title = h('strong'), go = h('button', { className: 'main' }), msg = h('p', { className: 'fix' }), say = (t, cls) => { msg.className = cls || 'fix'; msg.textContent = t; };
+  const line = (key) => { const box = h('input', { type: 'checkbox', checked: on[key] }), text = h('span'); box.onchange = () => { on[key] = box.checked; recountFix(); }; return { el: h('label', { className: 'line' }, box, text), text, box }; };
+  const L = { exams: line('exams'), names: line('names'), texts: line('texts'), copies: line('copies') };
+  const preview = h('ul', { className: 'pairs' }), look = h('details', {}, h('summary', { textContent: 'Show the new names' }), preview);
+  const fill = texts.length ? h('details', { open: texts.some((k) => !textProblem(k)) }, h('summary'), h('p', { className: 'fix', textContent: 'What you write here is offered again in your next course. It stays in this Chrome. The class schedule is not kept.' }), texts.map((k) => { const d = h('div', { className: 'text' }, h('b', { textContent: textHead(k) }), textInputs(k)); d.dataset.text = k; return d; })) : '';
+  const ask = h('button', { className: 'link', onclick: () => { const r = rows.find((x) => x.needs()); if (!r) return; const kind = r.kind; showAll = true; S.go(kind); const li = document.querySelector('li.needs'); if (li) { li.scrollIntoView({ block: 'center' }); const f = li.querySelector('select, input'); if (f) f.focus(); } } });
+  const undo = h('button', { className: 'small', textContent: 'Undo all' }), box = h('div', { className: 'card fixall' }, title, L.exams.el, L.names.el, look, L.texts.el, L.copies.el, go, msg, undo, ask, fill);
+
+  recountFix = () => {
+    if (fixing) return;
+    const o = open(), n = ['exams', 'names', 'texts', 'copies'].reduce((s, k) => s + (on[k] ? o[k].length : 0), 0), wait = rows.filter((r) => r.needs()).length, left = texts.filter((k) => !S.sent.has(k)).length, any = o.exams.length + o.names.length + o.texts.length + (on.copies ? o.copies.length : 0);
+    title.textContent = any ? 'These can be fixed without uploading' : wait || left ? 'These need a short answer, not a file' : S.fixed ? 'Fixed' : 'You may want to look at this';
+    for (const k of ['exams', 'names', 'texts', 'copies']) { L[k].el.hidden = !o[k].length; L[k].box.checked = on[k]; }
+    L.exams.text.textContent = 'Hide ' + howMany(o.exams.length, 'exam item') + ' that students can see now';
+    L.names.text.textContent = 'Correct ' + howMany(o.names.length, 'name');
+    L.texts.text.textContent = 'Add ' + howMany(o.texts.length, 'text') + ' to the announcement area';
+    L.copies.text.textContent = 'Also hide ' + howMany(o.copies.length, 'item') + ' with checked copies. Look inside first: students may need another file there.';
+    look.hidden = !o.names.length; if (look.open) pairs(o.names);
+    if (fill) { fill.hidden = !left; fill.firstChild.textContent = left + (left === 1 ? ' text is' : ' texts are') + ' missing in the announcement area'; for (const d of fill.querySelectorAll('[data-text]')) d.hidden = S.sent.has(d.dataset.text); }
+    ask.hidden = !wait; ask.textContent = howMany(wait, 'name needs', 'names need') + ' your answer first, such as a date';
+    go.hidden = !any; go.disabled = !n; go.textContent = !n ? 'Nothing is ticked' : n === 1 ? 'Fix it' : 'Fix all ' + n;
+    undo.hidden = !(S.fixed && S.fixed.list.length);
+    if (S.fixed && !msg.textContent) say(S.fixed.text, S.fixed.cls);
+  };
+  const pairs = (l) => preview.replaceChildren(...l.map((r) => h('li', {}, h('span', { textContent: r.was }), h('b', { textContent: r.goal() }))));
+  look.ontoggle = () => { if (look.open) pairs(open().names); };
+
+  const run = async (work) => {
+    if (fixing || naming || hiding || busyAdding()) return;
+    fixing = naming = true; go.disabled = undo.disabled = true; let wrong = null;
+    try { await work(); S.changed(); } catch (e) { wrong = e; if (!(e instanceof SlateError)) console.error(e); }
+    fixing = naming = false; undo.disabled = false;
+    return wrong;
+  };
+  go.onclick = async () => {
+    if (busyAdding()) { say('Please wait until the file is saved.'); return; }
+    const o = open(), shell = S.kinds.length === 1 && S.kinds[0] === 'lab', hide = [...(on.exams ? o.exams : []), ...(on.copies ? o.copies : [])], write = on.texts ? o.texts : [];
+    const wanted = on.names ? o.names.map((r) => r.job()) : [], jobs = together(S.course, S.kinds, S.rules, shell, wanted), total = hide.length + jobs.length + write.length, did = { hide: 0, names: 0, texts: 0 }, back = S.fixed ? S.fixed.list : [];
+    let k = 0; const step = () => say('Saving on Slate: ' + (++k) + ' of ' + total + '. Please keep this course open.');
+    say('Saving on Slate. Please keep this course open.');
+    const wrong = await run(async () => {   // the exams first: students should not see them a minute longer
+      for (const x of hide) if (await x.act(true, true)) { back.push({ hide: x.top }); did.hide++; step(); }
+      await saveNames(jobs.map((j) => ({ ...j, done: () => { back.push({ it: j.it, was: j.it.oldName, to: j.it.name }); did.names++; j.done(); step(); } })));
+      for (const key of write) { await addText(key); did.texts++; step(); }
+    });
+    if (wrong === undefined) return;
+    const parts = [did.hide && howMany(did.hide, 'item') + ' hidden from students', did.names && howMany(did.names, 'name') + ' corrected', did.texts && howMany(did.texts, 'text') + ' added'].filter(Boolean), skipped = wanted.length - jobs.length;
+    S.fixed = { list: back, cls: wrong ? 'why bad' : 'why good', text: (parts.length ? 'Done: ' + parts.join(', ') + '.' : '') + (wrong ? ' It stopped after ' + k + ' of ' + total + '. ' + explain(wrong) + (/press the button again/.test(explain(wrong)) ? '' : ' You can press the button again.') : ' Press \u201cCheck again\u201d to see the new result.') + (skipped ? ' ' + howMany(skipped, 'name was', 'names were') + ' left, because another item would not be found any more.' : '') };
+    finish();
+  };
+  undo.onclick = async () => {
+    const list = S.fixed.list.slice().reverse(); say('Taking it back on Slate. Please keep this course open.');
+    const wrong = await run(async () => {
+      const taken = (x) => { S.fixed.list = S.fixed.list.filter((y) => y !== x); };
+      await saveNames(list.filter((x) => x.it && x.it.name === x.to).map((x) => ({ it: x.it, to: x.was, done: () => { taken(x); for (const kind of S.kinds) for (const b of S.parts[kind].result.names || []) if (b.item === x.it) { b.fixed = false; recount(kind); } } })));
+      for (const x of list) if (x.hide && x.hide.hidden) { await writer().form({ update: x.hide.id, set: { visible: 1 } }); markHidden(x.hide, false); taken(x); }
+    });
+    if (wrong === undefined) return;
+    S.fixed = wrong ? { list: S.fixed.list, cls: 'why bad', text: 'Not everything could be taken back. ' + explain(wrong) } : { list: [], cls: 'fix', text: 'Undone. The old names are back, and students see the hidden items again. Texts in the announcement area stay: delete them on Slate if you need to.' };
+    S.redraw();
+  };
+  const finish = () => { say(S.fixed.text, S.fixed.cls); if (box.isConnected) recountFix(); else S.redraw(); };
+  recountFix();
+  return [box];
 }
