@@ -1,6 +1,6 @@
 import { SLATE } from './config.js';
 import { loadRules, useLocalFile, stopLocalFile } from './rules-loader.js';
-import { Reader, SlateError, whereIs, pool } from './reader.js';
+import { Reader, SlateError, whereIs, pool, courseTitle } from './reader.js';
 import { evaluate, checklist, counted, hasLabItems, classOf, normalizer } from './engine.js';
 import { checkFiles, explainOnly, warmUp } from './checker.js';
 import { showBanner } from './banner.js';
@@ -42,7 +42,6 @@ async function look() {
   if (busy) return;
   paint();
 }
-const courseTitle = (t) => (t || '').replace(/^Course:\s*/, '').replace(/\s*\|[^|]*$/, '').trim();
 
 function paint(notices) {
   const id = here && here.courseId;
@@ -59,7 +58,7 @@ function paint(notices) {
   $('check').className = same ? 'main quiet' : 'main';
   if (busy) return;
   if (id) {
-    $('course').textContent = same ? shown.course.title : /^Course:/.test(here.title) ? courseTitle(here.title) : 'Slate course';
+    $('course').textContent = same ? shown.course.title : /^(edit(ing)? )?course:/i.test(here.title) ? courseTitle(here.title) : 'Slate course';
     $('sub').textContent = same ? 'Checked at ' + shown.at : 'Ready to check';
   } else {
     $('course').textContent = 'Slate Folder Assistant';

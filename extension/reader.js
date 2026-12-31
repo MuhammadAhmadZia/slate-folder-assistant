@@ -55,6 +55,11 @@ export async function whereIs(tabId) {
 
 const plain = (s) => { try { return decodeURIComponent(s); } catch (e) { return s; } };
 const clean = (s) => (s || '').replace(/\s+/g, ' ').trim();
+// The course name from a page title: "Course: Name | Slate", and "Edit course: Name | Slate" while Slate's Edit mode is on.
+export function courseTitle(title, heading) {
+  const t = clean(title).replace(/^(?:edit(?:ing)?\s+)?course\s*:\s*/i, '').replace(/\s*\|[^|]*$/, '').trim(), h = clean(heading);
+  return h.length > 8 && t.length > h.length && t.endsWith(h) ? h : t;
+}
 const LIMIT = 3;   // at most 3 pages at a time, to be gentle with Slate
 export async function pool(list, work) {
   const queue = list.slice();
@@ -164,7 +169,7 @@ export class Reader {
     progress('Reading the teacher names');
     let teachers = [];
     try { teachers = teacherNames((await this.page('/user/index.php?id=' + courseId + '&perpage=50&roleid=3')).doc); } catch (e) { if (e.code !== 'HTTP') throw e; }
-    const title = clean((doc.querySelector('title') || {}).textContent).replace(/^Course:\s*/, '').replace(/\s*\|[^|]*$/, '').trim();
+    const title = courseTitle((doc.querySelector('title') || {}).textContent, (doc.querySelector('.page-header-headings h1, #page-header h1') || {}).textContent);
     if (!sections.length) sections = [...new Set(items.map((x) => x.sectionNumber))].filter((x) => x != null).sort((a, b) => a - b).map((x) => ({ number: x, title: '' }));
     return { courseId, title, sections, items, labels, grades, gradesRead, assignInfo, teachers, skipped };
   }
@@ -209,6 +214,14 @@ function assignSummary(doc) {
     files: [...new Set([...doc.querySelectorAll('a[href*="introattachment"], #intro a[href*="pluginfile.php"]')].map((a) => a.getAttribute('href').split('?')[0]))] };
 }
 
+// While Edit mode is on, Slate shows the marks in boxes to type in, and the cell may hold other words beside them.
+function markIn(td) {
+  const shown = td.querySelector('.gradevalue'), box = td.querySelector('input:not([type="hidden"]):not([type="checkbox"])[name^="grade"]'), list = td.querySelector('select[name^="grade"]');
+  if (shown) return shown.textContent.trim();
+  if (box) return (box.getAttribute('value') || '').trim();
+  if (list) { const o = list.querySelector('option[selected]'); return o && +o.value > 0 ? o.value : ''; }
+  return td.textContent.trim();
+}
 function gradeCounts(doc) {
   const col = {}, out = {};
   doc.querySelectorAll('th[data-itemid]').forEach((th) => {
@@ -219,7 +232,7 @@ function gradeCounts(doc) {
   const rows = [...doc.querySelectorAll('tr.userrow')];
   Object.values(col).forEach((cm) => { out[cm] = { graded: 0, students: rows.length }; });
   rows.forEach((tr) => tr.querySelectorAll('td[data-itemid]').forEach((td) => {
-    const cm = col[td.dataset.itemid], v = (td.querySelector('.gradevalue') || td).textContent.trim();
+    const cm = col[td.dataset.itemid], v = markIn(td);
     if (cm && v && v !== '-' && /\d/.test(v)) out[cm].graded++;
   }));
   return out;
