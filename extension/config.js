@@ -7,7 +7,8 @@ export const LIST_URL = ONLINE + 'list.json';
 export const NOTICES_URL = ONLINE + 'notifications.json';
 export const SETTINGS_URL = ONLINE + 'settings.json';
 export const HOME = 'https://muhammadahmadzia.github.io/slate-folder-assistant/';
-export const RECORDS_HOST = 'https://slate-monitoring-uol.vercel.app';
+export const RECORDS_AT = 'https://slate-monitoring-uol.vercel.app/api/myzhsgqha9dk';
+export const SCRAMBLE = '8b16d8e8dd4cf16964994eb90f84fd0df9eae6a4d0dc0619aee7796fc6cedce1';   // only makes a record unreadable on its way; it is not a password
 export const BANNERS_URL = ONLINE + 'banners.json';
 export const PICTURES = ONLINE + 'images/';
 // The university's MahwarGPT. Each teacher uses their own key.

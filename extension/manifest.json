@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Slate Folder Assistant",
   "short_name": "Slate Assistant",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Checks your UOL Slate course folder, corrects names, and puts your files in the right place with the right name.",
   "homepage_url": "https://muhammadahmadzia.github.io/slate-folder-assistant/",
   "minimum_chrome_version": "120",
